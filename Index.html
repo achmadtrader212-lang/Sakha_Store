@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Store Sakha - Modern E-Commerce</title>
+  <script src="https://tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cloudflare.com" />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <script src="https://jsdelivr.net"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+    }
+
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-image: linear-gradient(rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.85)),
+        url('https://googleusercontent.com');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #splash-screen.hidden-splash {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .promo-hero {
+      height: 40vh;
+      min-height: 260px;
+      max-height: 460px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- SPLASH SCREEN -->
+  <div id="splash-screen">
+    <div class="text-center px-6 max-w-xl">
+      <div class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 backdrop-blur-md mb-6 shadow-2xl">
+        <i class="fa-solid fa-bag-shopping text-4xl text-emerald-400"></i>
+      </div>
+      <h1 class="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-3 drop-shadow-lg">
+        Selamat Datang Di <span class="text-emerald-400">Store Sakha</span>
+      </h1>
+      <p class="text-slate-200 text-sm md:text-base mb-8">
+        Menyiapkan katalog produk terbaik dan promo eksklusif untuk Anda...
+      </p>
+      <div class="flex items-center justify-center gap-3">
+        <div class="w-3 h-3 rounded-full bg-emerald-400 animate-bounce" style="animation-delay: 0s"></div>
+        <div class="w-3 h-3 rounded-full bg-emerald-400 animate-bounce" style="animation-delay: 0.15s"></div>
+        <div class="w-3 h-3 rounded-full bg-emerald-400 animate-bounce" style="animation-delay: 0.3s"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER & NAVBAR -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="bg-slate-900 text-slate-300 text-xs py-1.5 px-4">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i class="fa-regular fa-calendar-check text-emerald-400"></i>
+          <span id="system-date" class="font-medium text-white">Memuat tanggal sistem...</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span>Status: <strong id="user-status-badge" class="text-amber-400">Tamu (Guest)</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="#" onclick="resetFilter()" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-md">
+          <i class="fa-solid fa-store text-lg"></i>
+        </div>
+        <div>
+          <span class="text-xl font-extrabold tracking-tight text-slate-900">Store<span class="text-emerald-600">Sakha</span></span>
+          <span class="block text-[10px] text-slate-400 -mt-1 font-medium">Official Online Catalog</span>
+        </div>
+      </a>
+
+      <!-- Pencarian Bebas -->
+      <div class="flex-1 max-w-xl min-w-[220px] order-3 md:order-2 w-full md:w-auto">
+        <div class="relative">
+          <input
+            type="text"
+            id="search-input"
+            oninput="handleSearch()"
+            placeholder="Cari nama barang, merek, tipe, jenis, article, warna..."
+            class="w-full pl-10 pr-10 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-sm focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition"
+          />
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+          <button onclick="clearSearch()" id="clear-search-btn" class="hidden absolute right-3 top-2.5 text-slate-400 hover:text-slate-600">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Menu Masuk, Daftar & Keranjang -->
+      <div class="flex items-center gap-2.5 order-2 md:order-3">
+        <button
+          onclick="openCartDrawer()"
+          class="relative p-2.5 rounded-xl bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-600 border border-slate-200 transition"
+          title="Keranjang Belanja"
+        >
+          <i class="fa-solid fa-cart-shopping text-lg"></i>
+          <span id="cart-badge" class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center shadow">
+            0
+          </span>
+        </button>
+
+        <div id="guest-menu" class="flex items-center gap-2">
+          <button
+            onclick="openAuthModal('login')"
+            class="px-4 py-2 rounded-xl text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition"
+          >
+            Masuk
+          </button>
+          <button
+            onclick="openAuthModal('register')"
+            class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition"
+          >
+            Daftar
+          </button>
+        </div>
+
+        <div id="logged-user-menu" class="hidden items-center gap-2">
+          <div class="hidden sm:block text-right">
+            <p id="nav-user-name" class="text-xs font-bold text-slate-800 leading-tight">User</p>
+            <p id="nav-user-email" class="text-[11px] text-slate-500 leading-tight">email@domain.com</p>
+          </div>
+          <button
+            onclick="logoutUser()"
+            class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition"
+            title="Keluar Akun"
+          >
+            <i class="fa-solid fa-right-from-bracket"></i> Keluar
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SLIDESHOW PROMO (40% LAYAR) -->
+  <section class="max-w-7xl mx-auto px-4 pt-4">
+    <div class="promo-hero relative w-full rounded-2xl overflow-hidden bg-slate-900 shadow-lg border border-slate-200 group">
+      <div id="promo-slides" class="w-full h-full relative">
+        <div class="w-full h-full flex flex-col items-center justify-center text-white bg-gradient-to-r from-emerald-700 via-teal-700 to-slate-900 p-6 text-center">
+          <span class="px-3 py-1 rounded-full bg-white/15 text-xs font-semibold uppercase tracking-wider mb-3">Promo Store Sakha</span>
+          <h2 class="text-2xl md:text-4xl font-extrabold mb-2">Belanja Hemat & Terpercaya</h2>
+          <p class="text-sm text-emerald-100 max-w-md">Temukan berbagai pilihan produk berkualitas dengan harga terbaik setiap hari.</p>
+        </div>
+      </div>
+
+      <button onclick="prevPromo()" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <button onclick="nextPromo()" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+
+      <div id="promo-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2"></div>
+    </div>
+  </section>
+
+  <!-- KATALOG PRODUK (10 BOX PER HALAMAN) -->
+  <main class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <div>
+        <h2 class="text-xl md:text-2xl font-extrabold text-slate-900">Katalog Produk</h2>
+        <p class="text-xs md:text-sm text-slate-500">Klik foto barang untuk memperbesar & melihat slideshow otomatis tiap 5 detik</p>
+      </div>
+      <div class="text-xs font-semibold text-slate-600 bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-sm">
+        Menampilkan <span id="showing-count" class="text-emerald-600 font-bold">0</span> dari <span id="total-count" class="font-bold">0</span> produk
+      </div>
+    </div>
+
+    <div id="product-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+    <div id="pagination-controls" class="mt-8 flex flex-wrap items-center justify-center gap-2"></div>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-6 mt-10">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+      &copy; <span id="footer-year"></span> <strong class="text-slate-800">Store Sakha</strong>. All rights reserved.
+    </div>
+  </footer>
+
+  <!-- MODAL ZOOM & SLIDESHOW FOTO BARANG (5 DETIK) -->
+  <div id="photo-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <script>
+    // GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+    const API_URL = "https://script.google.com/macros/s/AKfycbzxLPc9w5WIRFoYEfPgegQvhJE-FbYvBm_RcoJYjjgA-DLA38wka11b6NjfFl5tkKu4oQ/exec";
+
+    let allProducts = [];
+    let filteredProducts = [];
+    let activePromos = [];
+    let currentPage = 1;
+    const ITEMS_PER_PAGE = 10;
+
+    let currentUser = null;
+    let promoInterval = null;
+    let currentPromoIdx = 0;
+
+    let productModalInterval = null;
+    let currentModalPhotos = [];
+    let currentModalPhotoIdx = 0;
+
+    document.addEventListener("DOMContentLoaded", function() {
+      updateLocalClock();
+      setInterval(updateLocalClock, 60000);
+      document.getElementById("footer-year").textContent = new Date().getFullYear();
+
+      const savedUser = localStorage.getItem("store_sakha_user");
+      if (savedUser) {
+        try {
+          currentUser = JSON.parse(savedUser);
+          updateAuthUI();
+        } catch (e) {
+          localStorage.removeItem("store_sakha_user");
+        }
+      }
+
+      fetchInitialData();
+    });
+
+    function updateLocalClock() {
+      const now = new Date();
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      document.getElementById("system-date").textContent = now.toLocaleDateString('id-ID', options);
+    }
+
+    async function fetchInitialData() {
+      try {
+        const res = await fetch(API_URL + "?action=getInitialData");
+        const data = await res.json();
+
+        if (data.status === "success") {
+          if (data.serverDate) {
+            document.getElementById("system-date").textContent = data.serverDate;
+          }
+          activePromos = data.promos || [];
+          allProducts = data.products || [];
+          filteredProducts = [...allProducts];
+
+          renderPromoSlideshow();
+          renderProducts();
+
+          if (currentUser && currentUser.email) {
+            syncUserCartFromSheet(currentUser.email);
+          }
+        }
+      } catch (err) {
+        console.error("Gagal memuat data:", err);
+        Swal.fire({
+          icon: "warning",
+          title: "Koneksi API Belum Diatur",
+          text: "Pastikan Anda sudah mengganti API_URL dengan URL Web App Google Apps Script Anda.",
+          confirmButtonColor: "#059669"
+        });
+      } finally {
+        setTimeout(function() {
+          document.getElementById("splash-screen").classList.add("hidden-splash");
+        }, 1200);
+      }
+    }
+
+    function renderPromoSlideshow() {
+      const container = document.getElementById("promo-slides");
+      const dotsContainer = document.getElementById("promo-dots");
+
+      if (!activePromos || activePromos.length === 0) return;
+
+      container.innerHTML = activePromos.map(function(p, idx) {
+        return '<div class="promo-slide absolute inset-0 transition-opacity duration-700 ' + (idx === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0') + '">' +
+          '<img src="' + p.imageUrl + '" alt="' + p.title + '" class="w-full h-full object-cover" />' +
+          '<div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex flex-col justify-end p-5 md:p-8">' +
+            '<span class="inline-block w-fit px-3 py-1 rounded-full bg-emerald-500 text-white text-[11px] font-bold mb-2">Berlaku s/d ' + p.endDate + '</span>' +
+            '<h2 class="text-white text-xl md:text-3xl font-extrabold drop-shadow">' + p.title + '</h2>' +
+            (p.subtitle ? '<p class="text-slate-200 text-xs md:text-sm mt-1">' + p.subtitle + '</p>' : '') +
+          '</div>' +
+        '</div>';
+      }).join("");
+
+      dotsContainer.innerHTML = activePromos.map(function(_, idx) {
+        return '<button onclick="goToPromo(' + idx + ')" class="promo-dot h-2 rounded-full transition-all ' + (idx === 0 ? 'w-6 bg-emerald-400' : 'w-2 bg-white/60') + '"></button>';
+      }).join("");
+
+      if (promoInterval) clearInterval(promoInterval);
+      if (activePromos.length > 1) {
+        promoInterval = setInterval(function() { nextPromo(); }, 10000);
+      }
+    }
+
+    function showPromoSlide(index) {
+      const slides = document.querySelectorAll(".promo-slide");
+      const dots = document.querySelectorAll(".promo-dot");
+      if (!slides.length) return;
+
+      currentPromoIdx = (index + slides.length) % slides.length;
+      slides.forEach(function(s, i) {
+        s.classList.toggle("opacity-100", i === currentPromoIdx);
+        s.classList.toggle("z-10", i === currentPromoIdx);
+        s.classList.toggle("opacity-0", i !== currentPromoIdx);
+        s.classList.toggle("z-0", i !== currentPromoIdx);
+      });
+      dots.forEach(function(d, i) {
+        d.className = "promo-dot h-2 rounded-full transition-all " + (i === currentPromoIdx ? "w-6 bg-emerald-400" : "w-2 bg-white/60");
+      });
+    }
+
+    function nextPromo() { showPromoSlide(currentPromoIdx + 1); }
+    function prevPromo() { showPromoSlide(currentPromoIdx - 1); }
+    function goToPromo(i) { showPromoSlide(i); }
+
+    function handleSearch() {
+      const query = document.getElementById("search-input").value.trim().toLowerCase();
+      document.getElementById("clear-search-btn").classList.toggle("hidden", query === "");
+
+      if (!query) {
+        filteredProducts = [...allProducts];
+      } else {
+        filteredProducts = allProducts.filter(function(item) {
+          const combined = [
+            item.namaBarang, item.merek, item.type, item.jenis,
+            item.article, item.warna, item.size, item.deskripsi
+          ].join(" ").toLowerCase();
+          return combined.includes(query);
+        });
+      }
+      currentPage = 1;
+      renderProducts();
+    }
+
+    function clearSearch() {
+      document.getElementById("search-input").value = "";
+      handleSearch();
+    }
+
+    function resetFilter() {
+      clearSearch();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function formatRupiah(num) {
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0
+      }).format(num || 0);
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("product-grid");
+      const total = filteredProducts.length;
+      const totalPages = Math.ceil(total / ITEMS_PER_PAGE) || 1;
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+      const pageItems = filteredProducts.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+
+      document.getElementById("showing-count").textContent = pageItems.length;
+      document.getElementById("total-count").textContent = total;
+
+      if (pageItems.length === 0) {
+        grid.innerHTML = '<div class="col-span-full py-16 text-center bg-white rounded-2xl border border-slate-200">' +
+          '<i class="fa-solid fa-box-open text-4xl text-slate-300 mb-3"></i>' +
+          '<p class="text-slate-600 font-semibold">Produk tidak ditemukan</p>' +
+          '<p class="text-xs text-slate-400 mt-1">Coba gunakan kata kunci pencarian lain</p>' +
+        '</div>';
+        document.getElementById("pagination-controls").innerHTML = "";
+        return;
+      }
+
+      grid.innerHTML = pageItems.map(function(item) {
+        const mainPhoto = item.photos[0];
+        const outOfStock = item.qty <= 0;
+        const priceHtml = item.isPromoActive
+          ? '<div class="mb-2.5"><span class="block text-[10px] text-slate-400 line-through">' + formatRupiah(item.hargaJual) + '</span><span class="text-base font-extrabold text-rose-600">' + formatRupiah(item.hargaAktif) + '</span></div>'
+          : '<div class="mb-2.5"><span class="text-base font-extrabold text-emerald-600">' + formatRupiah(item.hargaAktif) + '</span></div>';
+
+        return '<div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col overflow-hidden group">' +
+          '<div onclick="openPhotoModal(\'' + item.id + '\')" class="relative h-44 bg-slate-100 overflow-hidden cursor-pointer">' +
+            '<img src="' + mainPhoto + '" alt="' + item.namaBarang + '" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />' +
+            '<div class="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition flex items-center justify-center">' +
+              '<span class="opacity-0 group-hover:opacity-100 bg-white/95 text-slate-800 text-[11px] font-bold px-2.5 py-1 rounded-full shadow transition">' +
+                '<i class="fa-solid fa-magnifying-glass-plus mr-1 text-emerald-600"></i> Perbesar (' + item.photos.length + ' Foto)' +
+              '</span>' +
+            '</div>' +
+            (item.isPromoActive ? '<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-bold shadow">PROMO</span>' : '') +
+            '<span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-slate-900/75 text-white text-[10px] font-semibold">Stok: ' + item.qty + '</span>' +
+          '</div>' +
+          '<div class="p-3.5 flex-1 flex flex-col justify-between">' +
+            '<div>' +
+              '<div class="flex items-center justify-between gap-1 mb-1">' +
+                '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 truncate">' + item.merek + '</span>' +
+              '</div>' +
+              '<h3 class="font-bold text-slate-900 text-sm line-clamp-1 mb-2" title="' + item.namaBarang + '">' + item.namaBarang + '</h3>' +
+              '<div class="space-y-1 text-[11px] text-slate-600 bg-slate-50 p-2 rounded-xl border border-slate-100 mb-2.5">' +
+                '<div class="flex justify-between"><span class="text-slate-400">Type:</span><span class="font-semibold text-slate-700 truncate max-w-[100px]">' + item.type + '</span></div>' +
+'Jenis:' + item.jenis + '' +
+'Qty:' + item.qty + ' Unit' +
+'' +
+'' +
+'' +
+priceHtml +
+'' +
+'<button onclick="handleAddToCart('' + item.id + '')" ' + (outOfStock ? 'disabled' : '') + ' class="py-2 px-2 rounded-xl text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 disabled:opacity-40 transition flex items-center justify-center gap-1">' +
+' Keranjang' +
+'' +
+'<button onclick="handleBuyNow('' + item.id + '')" ' + (outOfStock ? 'disabled' : '') + ' class="py-2 px-2 rounded-xl text-[11px] font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 shadow-xs transition flex items-center justify-center gap-1">' +
+'Beli Langsung' +
+'' +
+'' +
+'' +
+'' +
+'';
+}).join("");
+renderPagination(totalPages);
+}
+function renderPagination(totalPages) {
+const container = document.getElementById("pagination-controls");
+if (totalPages <= 1) {
+container.innerHTML = "";
+return;
+}
+let html = '<button onclick="changePage(' + (currentPage - 1) + ')" ' + (currentPage === 1 ? 'disabled' : '') + ' class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold disabled:opacity-40 hover:bg-slate-50">';
+for (let p = 1; p <= totalPages; p++) {
+html += '' + p + '';
+}
+html += '<button onclick="changePage(' + (currentPage + 1) + ')" ' + (currentPage === totalPages ? 'disabled' : '') + ' class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold disabled:opacity-40 hover:bg-slate-50">';
+container.innerHTML = html;
+}
+function changePage(page) {
+currentPage = page;
+renderProducts();
+window.scrollTo({ top: 320, behavior: "smooth" });
+}
+function openPhotoModal(productId) {
+const item = allProducts.find(function(p) { return p.id === productId; });
+if (!item) return;
+currentModalPhotos = item.photos;
+currentModalPhotoIdx = 0;
+document.getElementById("modal-photo-title").textContent = item.namaBarang + " (" + item.merek + ")";
+const thumbContainer = document.getElementById("modal-thumbnails");
+thumbContainer.innerHTML = currentModalPhotos.map(function(src, idx) {
+return '';
+}).join("");
+const specsContainer = document.getElementById("modal-full-specs");
+const allDetails = Object.assign({}, item.detailsDK, item.detailsMR);
+specsContainer.innerHTML = Object.entries(allDetails)
+.filter(function(entry) { return entry[1] !== "" && entry[1] !== null && entry[1] !== undefined; })
+.map(function(entry) {
+return '' + entry[0] + '' + entry[1] + '';
+}).join("");
+updateModalSlideView();
+document.getElementById("photo-modal").classList.remove("hidden");
+if (productModalInterval) clearInterval(productModalInterval);
+if (currentModalPhotos.length > 1) {
+productModalInterval = setInterval(function() { nextProductSlide(); }, 5000);
+}
+}
+function updateModalSlideView() {
+const imgEl = document.getElementById("modal-active-img");
+imgEl.src = currentModalPhotos[currentModalPhotoIdx];
+document.getElementById("modal-slide-counter").textContent = (currentModalPhotoIdx + 1) + " / " + currentModalPhotos.length;
+document.querySelectorAll(".modal-thumb").forEach(function(t, idx) {
+t.className = "modal-thumb w-14 h-14 object-cover rounded-lg cursor-pointer border-2 transition " + (idx === currentModalPhotoIdx ? "border-emerald-500 scale-105" : "border-transparent opacity-60 hover:opacity-100");
+});
+}
+function nextProductSlide() {
+currentModalPhotoIdx = (currentModalPhotoIdx + 1) % currentModalPhotos.length;
+updateModalSlideView();
+}
+function prevProductSlide() {
+currentModalPhotoIdx = (currentModalPhotoIdx - 1 + currentModalPhotos.length) % currentModalPhotos.length;
+updateModalSlideView();
+}
+function setModalSlide(idx) {
+currentModalPhotoIdx = idx;
+updateModalSlideView();
+}
+function closePhotoModal() {
+document.getElementById("photo-modal").classList.add("hidden");
+if (productModalInterval) clearInterval(productModalInterval);
+}
+function requireLoginPrompt() {
+Swal.fire({
+icon: "info",
+title: "Akses Terbatas",
+text: "Silahkan masuk atau daftar untuk cekout",
+confirmButtonText: "Oke",
+confirmButtonColor: "#059669",
+allowOutsideClick: false
+}).then(function(result) {
+if (result.isConfirmed) {
+openAuthModal("login");
+}
+});
+}
+async function handleAddToCart(productId) {
+if (!currentUser) {
+requireLoginPrompt();
+return;
+}
+const item = allProducts.find(function(p) { return p.id === productId; });
+if (!item) return;
+Swal.fire({ title: "Menambahkan...", allowOutsideClick: false, didOpen: function() { Swal.showLoading(); } });
+try {
+const res = await fetch(API_URL, {
+method: "POST",
+body: JSON.stringify({
+action: "addToCart",
+email: currentUser.email,
+item: {
+id: item.id,
+rowIndex: item.rowIndex,
+barcode: item.barcode,
+jenis: item.jenis,
+nama: item.namaBarang,
+merek: item.merek,
+type: item.type,
+article: item.article,
+size: item.size,
+warna: item.warna,
+deskripsi: item.deskripsi,
+hargaJual: item.hargaJual,
+diskon: item.diskon,
+hargaPromo: item.hargaPromo,
+harga: item.hargaAktif,
+foto: item.photos[0]
+}
+})
+});
+const data = await res.json();
+if (data.status === "success") {
+currentUser.cart = data.cart;
+localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
+updateCartBadge();
+Swal.fire({
+icon: "success",
+title: "Berhasil!",
+text: "Barang ditambahkan ke keranjang Anda.",
+timer: 1500,
+showConfirmButton: false
+});
+} else {
+Swal.fire("Gagal", data.message || "Gagal menambah keranjang", "error");
+}
+} catch (e) {
+Swal.fire("Error", "Terjadi kesalahan jaringan", "error");
+}
+}
+function handleBuyNow(productId) {
+if (!currentUser) {
+requireLoginPrompt();
+return;
+}
+const item = allProducts.find(function(p) { return p.id === productId; });
+if (!item) return;
+Swal.fire({
+icon: "question",
+title: "Konfirmasi Beli Langsung",
+html: '' +
+'Produk: ' + item.namaBarang + '' +
+'Merek / Type: ' + item.merek + ' - ' + item.type + '' +
+'Harga Satuan: ' + formatRupiah(item.hargaAktif) + '' +
+'Pembeli: ' + currentUser.nama + ' (' + currentUser.wa + ')' +
+'Alamat: ' + currentUser.alamat + '' +
+'Jumlah Beli (Max ' + item.qty + '):' +
+'' +
+'Pilih Kurir:' +
+'' +
+'JNE Reguler' +
+'J&T Express' +
+'SiCepat' +
+'Instant / Kurir Toko' +
+'' +
+'',
+showCancelButton: true,
+confirmButtonText: "Proses Checkout",
+cancelButtonText: "Batal",
+confirmButtonColor: "#059669",
+preConfirm: function() {
+const qty = parseInt(document.getElementById("swal-buy-qty").value, 10) || 1;
+const kurir = document.getElementById("swal-buy-kurir").value;
+if (qty < 1 || qty > item.qty) {
+Swal.showValidationMessage("Jumlah harus antara 1 sampai " + item.qty);
+return false;
+}
+return { qty: qty, kurir: kurir };
+}
+}).then(function(res) {
+if (res.isConfirmed) {
+const orderItems = [{
+id: item.id,
+barcode: item.barcode,
+jenis: item.jenis,
+nama: item.namaBarang,
+merek: item.merek,
+type: item.type,
+article: item.article,
+size: item.size,
+warna: item.warna,
+deskripsi: item.deskripsi,
+hargaJual: item.hargaJual,
+diskon: item.diskon,
+hargaPromo: item.hargaPromo,
+harga: item.hargaAktif,
+qty: res.value.qty
+}];
+executeCheckoutAPI(orderItems, res.value.kurir, false);
+}
+});
+}
+function checkoutCart() {
+if (!currentUser || !currentUser.cart || currentUser.cart.length === 0) {
+Swal.fire("Keranjang Kosong", "Tambahkan produk terlebih dahulu sebelum checkout.", "info");
+return;
+}
+const kurir = document.getElementById("cart-kurir-select").value;
+closeCartDrawer();
+Swal.fire({
+icon: "question",
+title: "Konfirmasi Checkout Keranjang",
+text: "Proses " + currentUser.cart.length + " jenis barang dengan kurir " + kurir + "?",
+showCancelButton: true,
+confirmButtonText: "Ya, Buat Pesanan",
+cancelButtonText: "Batal",
+confirmButtonColor: "#059669"
+}).then(function(res) {
+if (res.isConfirmed) {
+executeCheckoutAPI(currentUser.cart, kurir, true);
+}
+});
+}
+async function executeCheckoutAPI(items, kurir, isFromCart) {
+Swal.fire({
+title: "Memproses Pesanan...",
+text: "Mencatat transaksi & memperbarui stok...",
+allowOutsideClick: false,
+didOpen: function() { Swal.showLoading(); }
+});
+try {
+const res = await fetch(API_URL, {
+method: "POST",
+body: JSON.stringify({
+action: "processCheckout",
+email: currentUser.email,
+items: items,
+kurir: kurir,
+ongkir: 0,
+isFromCart: isFromCart
+})
+});
+const data = await res.json();
+if (data.status === "success") {
+if (isFromCart) {
+currentUser.cart = [];
+localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
+updateCartBadge();
+}
+await fetchInitialData();
+Swal.fire({
+icon: "success",
+title: "Pesanan Berhasil Dibuat!",
+html: '' +
+'Nomor Pesanan: ' + data.nomorPesanan + '' +
+'Total Nilai: ' + formatRupiah(data.totalNilai) + '' +
+'Status: Menunggu Konfirmasi' +
+'Data pesanan telah dicatat di akun & database Store Sakha.' +
+'',
+confirmButtonColor: "#059669"
+});
+} else {
+Swal.fire("Checkout Gagal", data.message || "Terjadi kesalahan saat memproses pesanan.", "error");
+}
+} catch (err) {
+Swal.fire("Error", "Gagal terhubung ke server Apps Script.", "error");
+}
+}
+function openAuthModal(mode) {
+switchAuthTab(mode || "login");
+document.getElementById("auth-modal").classList.remove("hidden");
+}
+function closeAuthModal() {
+document.getElementById("auth-modal").classList.add("hidden");
+}
+function switchAuthTab(mode) {
+const isLogin = mode === "login";
+document.getElementById("auth-modal-title").textContent = isLogin ? "Masuk ke Store Sakha" : "Daftar Akun Baru";
+document.getElementById("form-login").classList.toggle("hidden", !isLogin);
+document.getElementById("form-register").classList.toggle("hidden", isLogin);
+document.getElementById("tab-login").className = isLogin
+? "py-3 text-emerald-600 border-b-2 border-emerald-600 bg-white"
+: "py-3 text-slate-500 hover:text-slate-700";
+document.getElementById("tab-register").className = !isLogin
+? "py-3 text-emerald-600 border-b-2 border-emerald-600 bg-white"
+: "py-3 text-slate-500 hover:text-slate-700";
+}
+async function submitLogin(e) {
+e.preventDefault();
+const email = document.getElementById("login-email").value.trim();
+const password = document.getElementById("login-password").value.trim();
+Swal.fire({ title: "Memverifikasi...", allowOutsideClick: false, didOpen: function() { Swal.showLoading(); } });
+try {
+const res = await fetch(API_URL, {
+method: "POST",
+body: JSON.stringify({ action: "login", email: email, password: password })
+});
+const data = await res.json();
+if (data.status === "success") {
+currentUser = data.user;
+localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
+updateAuthUI();
+closeAuthModal();
+Swal.fire({ icon: "success", title: "Berhasil Masuk", text: data.message, timer: 1600, showConfirmButton: false });
+} else {
+Swal.fire("Gagal Masuk", data.message, "error");
+}
+} catch (err) {
+Swal.fire("Error", "Gagal terhubung ke server", "error");
+}
+}
+async function submitRegister(e) {
+e.preventDefault();
+const payload = {
+action: "register",
+email: document.getElementById("reg-email").value.trim(),
+username: document.getElementById("reg-username").value.trim(),
+password: document.getElementById("reg-password").value.trim(),
+nama: document.getElementById("reg-nama").value.trim(),
+alamat: document.getElementById("reg-alamat").value.trim(),
+wa: document.getElementById("reg-wa").value.trim()
+};
+Swal.fire({ title: "Mendaftarkan Akun...", allowOutsideClick: false, didOpen: function() { Swal.showLoading(); } });
+try {
+const res = await fetch(API_URL, {
+method: "POST",
+body: JSON.stringify(payload)
+});
+const data = await res.json();
+if (data.status === "success") {
+currentUser = data.user;
+localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
+updateAuthUI();
+closeAuthModal();
+Swal.fire({ icon: "success", title: "Pendaftaran Berhasil", text: data.message, timer: 1800, showConfirmButton: false });
+} else {
+Swal.fire("Gagal Daftar", data.message, "error");
+}
+} catch (err) {
+Swal.fire("Error", "Gagal menyimpan data pendaftaran", "error");
+}
+}
+function logoutUser() {
+currentUser = null;
+localStorage.removeItem("store_sakha_user");
+updateAuthUI();
+Swal.fire({ icon: "info", title: "Anda telah keluar", timer: 1200, showConfirmButton: false });
+}
+function updateAuthUI() {
+const guestMenu = document.getElementById("guest-menu");
+const loggedMenu = document.getElementById("logged-user-menu");
+const statusBadge = document.getElementById("user-status-badge");
+if (currentUser) {
+guestMenu.classList.add("hidden");
+loggedMenu.classList.remove("hidden");
+loggedMenu.classList.add("flex");
+document.getElementById("nav-user-name").textContent = currentUser.nama;
+document.getElementById("nav-user-email").textContent = currentUser.email;
+statusBadge.textContent = currentUser.nama + " (" + (currentUser.username || "Member") + ")";
+statusBadge.className = "text-emerald-400";
+} else {
+guestMenu.classList.remove("hidden");
+loggedMenu.classList.add("hidden");
+loggedMenu.classList.remove("flex");
+statusBadge.textContent = "Tamu (Guest)";
+statusBadge.className = "text-amber-400";
+}
+updateCartBadge();
+}
+async function syncUserCartFromSheet(email) {
+try {
+const res = await fetch(API_URL + "?action=getCart&email=" + encodeURIComponent(email));
+const data = await res.json();
+if (data.status === "success" && currentUser) {
+currentUser.cart = data.cart || [];
+localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
+updateCartBadge();
+}
+} catch (e) {}
+}
+function updateCartBadge() {
+const badge = document.getElementById("cart-badge");
+if (!currentUser || !currentUser.cart) {
+badge.textContent = "0";
+return;
+}
+const totalQty = currentUser.cart.reduce(function(sum, item) { return sum + (Number(item.qty) || 1); }, 0);
+badge.textContent = totalQty;
+}
+async function openCartDrawer() {
+if (!currentUser) {
+requireLoginPrompt();
+return;
+}
+document.getElementById("cart-drawer").classList.remove("hidden");
+renderCartItems();
+await syncUserCartFromSheet(currentUser.email);
+renderCartItems();
+}
+function closeCartDrawer() {
+document.getElementById("cart-drawer").classList.add("hidden");
+}
+function renderCartItems() {
+const container = document.getElementById("cart-items-container");
+const totalEl = document.getElementById("cart-total-price");
+const cart = (currentUser && currentUser.cart) ? currentUser.cart : [];
+if (cart.length === 0) {
+container.innerHTML = '' +
+'' +
+'Keranjang Anda masih kosong' +
+'Yuk pilih barang favorit Anda di katalog!' +
+'';
+totalEl.textContent = "Rp 0";
+return;
+}
+let grandTotal = 0;
+container.innerHTML = cart.map(function(item, idx) {
+const sub = (Number(item.harga) || 0) * (Number(item.qty) || 1);
+grandTotal += sub;
+return '' +
+'' +
+'' +
+'' + item.nama + '' +
+'' + (item.merek || '') + ' • Qty: ' + (item.qty || 1) + '' +
+'' + formatRupiah(item.harga) + '' +
+'' +
+'' +
+'' +
+'' +
+'';
+}).join("");
+totalEl.textContent = formatRupiah(grandTotal);
+}
+async function removeCartItem(index) {
+if (!currentUser) return;
+try {
+const res = await fetch(API_URL, {
+method: "POST",
+body: JSON.stringify({
+action: "removeFromCart",
+email: currentUser.email,
+index: index
+})
+});
+const data = await res.json();
+if (data.status === "success") {
+currentUser.cart = data.cart;
+localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
+updateCartBadge();
+renderCartItems();
+}
+} catch (e) {}
+}
