@@ -868,6 +868,31 @@
       "Virtual Account": { label: "Virtual Account (All Bank)", nomor: "8801081113802318", atasNama: "STORE SAKHA VA" }
     };
 
+        function copyRekening(nomor, btn) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(nomor).then(function() {
+          const oldText = btn.textContent;
+          btn.textContent = "✓ Tersalin";
+          btn.style.background = "#059669";
+          btn.style.color = "#fff";
+          setTimeout(function() {
+            btn.textContent = oldText;
+            btn.style.background = "#fff";
+            btn.style.color = "#047857";
+          }, 1500);
+        });
+      } else {
+        // Fallback untuk browser lama
+        const temp = document.createElement("input");
+        temp.value = nomor;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        alert("Nomor rekening berhasil disalin: " + nomor);
+      }
+    }
+
     function updatePaymentInfo() {
       const method = document.getElementById("buynow-payment").value;
       const box = document.getElementById("payment-info-box");
@@ -878,8 +903,11 @@
       }
       const acc = PAYMENT_ACCOUNTS[method];
       box.innerHTML =
-        "<p style='font-weight:800; margin-bottom:2px;'>Tujuan Transfer: " + acc.label + "</p>" +
-        "<p>No. Rekening / VA: <strong style='font-size:14px; color:#047857;'>" + acc.nomor + "</strong></p>" +
+        "<p style='font-weight:800; margin-bottom:4px;'>Tujuan Transfer: " + acc.label + "</p>" +
+        "<div style='display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;'>" +
+          "<span>No. Rekening / VA: <strong style='font-size:14px; color:#047857; user-select:all;'>" + acc.nomor + "</strong></span>" +
+          "<button type='button' onclick=\"copyRekening('" + acc.nomor + "', this)\" style='padding:4px 10px; border-radius:6px; background:#fff; border:1px solid #34d399; color:#047857; font-size:11px; font-weight:700; cursor:pointer; shrink:0;'>📋 Salin</button>" +
+        "</div>" +
         "<p>Atas Nama: <strong>" + acc.atasNama + "</strong></p>";
       box.classList.remove("hidden");
     }
@@ -1046,7 +1074,7 @@
       reader.readAsDataURL(fileInput.files[0]);
     }
 
-    function updateCartPaymentInfo() {
+     function updateCartPaymentInfo() {
       const method = document.getElementById("cart-checkout-payment").value;
       const box = document.getElementById("cart-payment-info-box");
       if (!method || !PAYMENT_ACCOUNTS[method]) {
@@ -1056,12 +1084,14 @@
       }
       const acc = PAYMENT_ACCOUNTS[method];
       box.innerHTML =
-        "<p style='font-weight:800; margin-bottom:2px;'>Tujuan Transfer: " + acc.label + "</p>" +
-        "<p>No. Rekening / VA: <strong style='font-size:14px; color:#047857;'>" + acc.nomor + "</strong></p>" +
+        "<p style='font-weight:800; margin-bottom:4px;'>Tujuan Transfer: " + acc.label + "</p>" +
+        "<div style='display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;'>" +
+          "<span>No. Rekening / VA: <strong style='font-size:14px; color:#047857; user-select:all;'>" + acc.nomor + "</strong></span>" +
+          "<button type='button' onclick=\"copyRekening('" + acc.nomor + "', this)\" style='padding:4px 10px; border-radius:6px; background:#fff; border:1px solid #34d399; color:#047857; font-size:11px; font-weight:700; cursor:pointer; shrink:0;'>📋 Salin</button>" +
+        "</div>" +
         "<p>Atas Nama: <strong>" + acc.atasNama + "</strong></p>";
       box.classList.remove("hidden");
     }
-
     function checkoutCart() {
       if (!currentUser || !currentUser.cart || currentUser.cart.length === 0) {
         alert("Keranjang Anda masih kosong.");
