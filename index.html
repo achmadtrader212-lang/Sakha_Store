@@ -174,6 +174,7 @@
             <strong id="nav-user-name" style="display:block;">User</strong>
             <span id="nav-user-email" style="color:#64748b;">email@domain.com</span>
           </div>
+          <button onclick="openProfileModal()" class="btn btn-outline" style="font-size:12px; padding:6px 10px;">👤 Profil</button>
           <button onclick="openOrdersModal()" class="btn btn-outline" style="font-size:12px; padding:6px 10px;">📋 Pesanan</button>
           <button onclick="logoutUser()" class="btn btn-danger">Keluar</button>
         </div>
@@ -199,13 +200,21 @@
 
   <!-- KATALOG PRODUK -->
   <main class="container">
-    <div class="catalog-header">
+     <div class="catalog-header">
       <div>
         <h2 style="font-size:20px; font-weight:800;">Katalog Produk</h2>
         <p style="font-size:12px; color:#64748b;">Klik foto barang untuk memperbesar & melihat slideshow otomatis tiap 5 detik</p>
       </div>
-      <div style="background:#fff; border:1px solid #e2e8f0; padding:6px 12px; border-radius:10px; font-size:12px;">
-        Menampilkan <strong id="showing-count" style="color:#059669;">0</strong> dari <strong id="total-count">0</strong> produk
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+        <select id="filter-jenis" onchange="handleSearch()" style="padding:7px 10px; border-radius:10px; border:1px solid #cbd5e1; background:#fff; font-size:12px; font-weight:600; color:#334155;">
+          <option value="">Semua Kategori</option>
+        </select>
+        <select id="filter-merek" onchange="handleSearch()" style="padding:7px 10px; border-radius:10px; border:1px solid #cbd5e1; background:#fff; font-size:12px; font-weight:600; color:#334155;">
+          <option value="">Semua Merek</option>
+        </select>
+        <div style="background:#fff; border:1px solid #e2e8f0; padding:6px 12px; border-radius:10px; font-size:12px;">
+          Menampilkan <strong id="showing-count" style="color:#059669;">0</strong> dari <strong id="total-count">0</strong> produk
+        </div>
       </div>
     </div>
 
@@ -428,6 +437,46 @@
       </div>
     </div>
   </div>
+    <!-- MODAL PROFIL & EDIT DATA AKUN -->
+  <div id="profile-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-box-sm">
+      <div class="modal-head modal-head-green">
+        <div>
+          <strong style="font-size:16px;">👤 Profil Akun Saya</strong>
+          <span style="display:block; font-size:11px; color:#d1fae5;">Perbarui data diri & alamat default pengiriman</span>
+        </div>
+        <button onclick="closeProfileModal()" class="close-modal">✕</button>
+      </div>
+      <form onsubmit="submitUpdateProfile(event)" class="form-body">
+        <div class="form-group">
+          <label>Email Akun (Tidak dapat diubah)</label>
+          <input type="email" id="prof-email" readonly style="background:#f1f5f9; color:#64748b; cursor:not-allowed;" />
+        </div>
+        <div class="form-group">
+          <label>Username *</label>
+          <input type="text" id="prof-username" required placeholder="Username" />
+        </div>
+        <div class="form-group">
+          <label>Nama Lengkap *</label>
+          <input type="text" id="prof-nama" required placeholder="Nama lengkap penerima" />
+        </div>
+        <div class="form-group">
+          <label>Nomor WhatsApp *</label>
+          <input type="tel" id="prof-wa" required placeholder="08xxxxxxxxxx" />
+        </div>
+        <div class="form-group">
+          <label>Alamat Lengkap Default *</label>
+          <textarea id="prof-alamat" rows="3" required placeholder="Alamat lengkap pengiriman"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Password Baru (Kosongkan jika tidak ingin mengganti)</label>
+          <input type="password" id="prof-password" placeholder="••••••••" />
+        </div>
+        <button id="btn-save-profile" type="submit" class="btn btn-primary" style="width:100%; padding:11px;">Simpan Perubahan Profil</button>
+      </form>
+    </div>
+  </div>
+
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzCfnzbBxNQf2U2QfFiQASE6jVuabgkXvLSQxGoCyJ6_srOZnDfdqDm7KCuf2xuUhCW/exec";
     const ADMIN_WA_NUMBER = "6281113802318";
@@ -495,7 +544,9 @@
           filteredProducts = allProducts.slice();
 
           renderPromoSlideshow();
+          populateFilterOptions();
           renderProducts();
+
 
           if (currentUser && currentUser.email) {
             syncUserCartFromSheet(currentUser.email);
@@ -550,27 +601,59 @@
     function prevPromo() { showPromoSlide(currentPromoIdx - 1); }
     function goToPromo(i) { showPromoSlide(i); }
 
+    function populateFilterOptions() {
+      const jenisSelect = document.getElementById("filter-jenis");
+      const merekSelect = document.getElementById("filter-merek");
+      if (!jenisSelect || !merekSelect) return;
+
+      const jenisSet = new Set();
+      const merekSet = new Set();
+
+      allProducts.forEach(function(it) {
+        if (it.jenis && it.jenis !== "-") jenisSet.add(String(it.jenis).trim());
+        if (it.merek && it.merek !== "-") merekSet.add(String(it.merek).trim());
+      });
+
+      jenisSelect.innerHTML = '<option value="">Semua Kategori</option>' +
+        Array.from(jenisSet).sort().map(function(j) {
+          return '<option value="' + j.toLowerCase() + '">' + j + '</option>';
+        }).join("");
+
+      merekSelect.innerHTML = '<option value="">Semua Merek</option>' +
+        Array.from(merekSet).sort().map(function(m) {
+          return '<option value="' + m.toLowerCase() + '">' + m + '</option>';
+        }).join("");
+    }
+
     function handleSearch() {
       const query = document.getElementById("search-input").value.trim().toLowerCase();
+      const selectedJenis = document.getElementById("filter-jenis") ? document.getElementById("filter-jenis").value : "";
+      const selectedMerek = document.getElementById("filter-merek") ? document.getElementById("filter-merek").value : "";
+
       document.getElementById("clear-search-btn").classList.toggle("hidden", query === "");
 
-      if (!query) {
-        filteredProducts = allProducts.slice();
-      } else {
-        filteredProducts = allProducts.filter(function(item) {
-          const combined = [
-            item.namaBarang, item.merek, item.type, item.jenis,
-            item.article, item.warna, item.size, item.deskripsi
-          ].join(" ").toLowerCase();
-          return combined.includes(query);
-        });
-      }
+      filteredProducts = allProducts.filter(function(item) {
+        const matchJenis = !selectedJenis || String(item.jenis || "").trim().toLowerCase() === selectedJenis;
+        const matchMerek = !selectedMerek || String(item.merek || "").trim().toLowerCase() === selectedMerek;
+
+        if (!matchJenis || !matchMerek) return false;
+        if (!query) return true;
+
+        const combined = [
+          item.namaBarang, item.merek, item.type, item.jenis,
+          item.article, item.warna, item.size, item.deskripsi
+        ].join(" ").toLowerCase();
+        return combined.includes(query);
+      });
+
       currentPage = 1;
       renderProducts();
     }
 
     function clearSearch() {
       document.getElementById("search-input").value = "";
+      if (document.getElementById("filter-jenis")) document.getElementById("filter-jenis").value = "";
+      if (document.getElementById("filter-merek")) document.getElementById("filter-merek").value = "";
       handleSearch();
     }
 
@@ -623,6 +706,8 @@
               '<div class="card-specs">' +
                 '<div class="spec-row"><span>Type:</span><span>' + item.type + '</span></div>' +
                 '<div class="spec-row"><span>Jenis:</span><span>' + item.jenis + '</span></div>' +
+                '<div class="spec-row"><span>Size:</span><span>' + item.size + '</span></div>' +
+                '<div class="spec-row"><span>Warna:</span><span>' + item.warna + '</span></div>' +
                 '<div class="spec-row"><span>Qty:</span><span>' + item.qty + ' Unit</span></div>' +
               '</div>' +
             '</div>' +
@@ -1170,6 +1255,66 @@
     function closeAuthModal() {
       document.getElementById("auth-modal").classList.add("hidden");
     }
+        function openProfileModal() {
+      if (!currentUser) return;
+      document.getElementById("prof-email").value = currentUser.email || "";
+      document.getElementById("prof-username").value = currentUser.username || "";
+      document.getElementById("prof-nama").value = currentUser.nama || "";
+      document.getElementById("prof-wa").value = currentUser.wa && currentUser.wa !== "-" ? currentUser.wa : "";
+      document.getElementById("prof-alamat").value = currentUser.alamat && currentUser.alamat !== "-" ? currentUser.alamat : "";
+      document.getElementById("prof-password").value = "";
+      document.getElementById("profile-modal").classList.remove("hidden");
+    }
+
+    function closeProfileModal() {
+      document.getElementById("profile-modal").classList.add("hidden");
+    }
+
+    async function submitUpdateProfile(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const btn = document.getElementById("btn-save-profile");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      const payload = {
+        action: "updateProfile",
+        email: currentUser.email,
+        username: document.getElementById("prof-username").value.trim(),
+        nama: document.getElementById("prof-nama").value.trim(),
+        wa: document.getElementById("prof-wa").value.trim(),
+        alamat: document.getElementById("prof-alamat").value.trim(),
+        password: document.getElementById("prof-password").value.trim()
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.status === "success") {
+          // Pertahankan isi keranjang lokal terbaru
+          const currentCart = currentUser.cart || [];
+          currentUser = data.user;
+          currentUser.cart = currentCart;
+          localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
+          updateAuthUI();
+          closeProfileModal();
+          alert(data.message);
+        } else {
+          alert(data.message || "Gagal memperbarui profil.");
+        }
+      } catch (err) {
+        alert("Gagal terhubung ke server Apps Script.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Perubahan Profil";
+      }
+    }
+
 
     function switchAuthTab(mode) {
       const isLogin = mode === "login";
@@ -1308,7 +1453,6 @@
     function closeCartDrawer() {
       document.getElementById("cart-drawer").classList.add("hidden");
     }
-
     function renderCartItems() {
       const container = document.getElementById("cart-items-container");
       const totalEl = document.getElementById("cart-total-price");
@@ -1325,15 +1469,21 @@
 
       let grandTotal = 0;
       container.innerHTML = cart.map(function(item, idx) {
-        const sub = (Number(item.harga) || 0) * (Number(item.qty) || 1);
+        const qty = Number(item.qty) || 1;
+        const sub = (Number(item.harga) || 0) * qty;
         grandTotal += sub;
 
         return '<div class="cart-item">' +
           '<img src="' + (item.foto || '') + '" alt="' + item.nama + '" />' +
           '<div class="cart-item-info">' +
             '<h4>' + item.nama + '</h4>' +
-            '<p>' + (item.merek || '') + ' • Qty: <strong>' + (item.qty || 1) + '</strong></p>' +
+            '<p>' + (item.merek || '') + (item.size && item.size !== '-' ? ' • Size: ' + item.size : '') + '</p>' +
             '<p style="color:#059669; font-weight:800; margin-top:2px;">' + formatRupiah(item.harga) + '</p>' +
+            '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">' +
+              '<button onclick="changeCartItemQty(' + idx + ', -1)" style="width:24px; height:24px; border-radius:6px; background:#f1f5f9; border:1px solid #cbd5e1; font-weight:800; color:#334155;">-</button>' +
+              '<strong style="font-size:12px; min-width:18px; text-align:center;">' + qty + '</strong>' +
+              '<button onclick="changeCartItemQty(' + idx + ', 1)" style="width:24px; height:24px; border-radius:6px; background:#ecfdf5; border:1px solid #6ee7b7; font-weight:800; color:#047857;">+</button>' +
+            '</div>' +
           '</div>' +
           '<button onclick="removeCartItem(' + idx + ')" class="btn btn-danger" title="Hapus">Hapus</button>' +
         '</div>';
@@ -1342,15 +1492,16 @@
       totalEl.textContent = formatRupiah(grandTotal);
     }
 
-    async function removeCartItem(index) {
+    async function changeCartItemQty(index, delta) {
       if (!currentUser) return;
       try {
         const res = await fetch(API_URL, {
           method: "POST",
           body: JSON.stringify({
-            action: "removeFromCart",
+            action: "updateCartQty",
             email: currentUser.email,
-            index: index
+            index: index,
+            delta: delta
           })
         });
         const data = await res.json();
@@ -1359,8 +1510,12 @@
           localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
           updateCartBadge();
           renderCartItems();
+        } else {
+          alert(data.message || "Gagal memperbarui jumlah barang.");
         }
-      } catch (e) {}
+      } catch (e) {
+        alert("Gagal terhubung ke server.");
+      }
     }
   </script>
 </body>
