@@ -121,6 +121,18 @@
     .cart-footer { padding: 14px; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; }
     .total-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
     footer { background: #fff; border-top: 1px solid #e2e8f0; padding: 18px; text-align: center; font-size: 12px; color: #64748b; margin-top: 32px; }
+      /* Loading Overlay Checkout */
+    .loading-spinner {
+      width: 48px; height: 48px;
+      border: 4px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #34d399;
+      border-radius: 50%;
+      animation: spinLoader 0.8s linear infinite;
+      margin-bottom: 16px;
+    }
+    @keyframes spinLoader {
+      to { transform: rotate(360deg); }
+    }
   </style>
 </head>
 <body>
@@ -476,6 +488,12 @@
       </form>
     </div>
   </div>
+    <!-- OVERLAY LOADING PROSES CHECKOUT -->
+  <div id="checkout-loading-overlay" class="modal-backdrop hidden" style="z-index: 9998; background: rgba(15, 23, 42, 0.85); flex-direction: column; text-align: center; color: #fff;">
+    <div class="loading-spinner"></div>
+    <h3 style="font-size: 18px; font-weight: 800; color: #34d399; margin-bottom: 6px;">Mohon Tunggu...</h3>
+    <p style="font-size: 14px; color: #e2e8f0; max-width: 320px;">Mohon tunggu pesanan anda sedang kami proses</p>
+  </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzCfnzbBxNQf2U2QfFiQASE6jVuabgkXvLSQxGoCyJ6_srOZnDfdqDm7KCuf2xuUhCW/exec";
@@ -809,8 +827,23 @@
       alert("Silahkan masuk atau daftar untuk cekout");
       openAuthModal("login");
     }
+    function showLoading(pesan) {
+      const overlay = document.getElementById("checkout-loading-overlay");
+      if (!overlay) return;
+      const textEl = overlay.querySelector("p");
+      if (textEl) textEl.textContent = pesan || "Mohon tunggu sebentar...";
+      overlay.classList.remove("hidden");
+    }
 
-    async function handleAddToCart(productId) {
+    function hideLoading() {
+      const overlay = document.getElementById("checkout-loading-overlay");
+      if (!overlay) return;
+      const textEl = overlay.querySelector("p");
+      if (textEl) textEl.textContent = "Mohon tunggu pesanan anda sedang kami proses";
+      overlay.classList.add("hidden");
+    }
+
+        async function handleAddToCart(productId) {
       if (!currentUser) {
         requireLoginPrompt();
         return;
@@ -818,6 +851,8 @@
 
       const item = allProducts.find(function(p) { return p.id === productId; });
       if (!item) return;
+
+      showLoading("Mohon tunggu, sedang menambahkan barang ke keranjang...");
 
       try {
         const res = await fetch(API_URL, {
@@ -846,6 +881,8 @@
           })
         });
         const data = await res.json();
+        hideLoading();
+
         if (data.status === "success") {
           currentUser.cart = data.cart;
           localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
@@ -855,6 +892,7 @@
           alert(data.message || "Gagal menambah keranjang.");
         }
       } catch (e) {
+        hideLoading();
         alert("Terjadi kesalahan jaringan saat menambah keranjang.");
       }
     }
@@ -1166,6 +1204,9 @@
     }
 
     async function executeCheckoutAPI(items, kurir, isFromCart, alamatCustom, metodeBayar, buktiBase64, ongkirAmount) {
+      const loadingEl = document.getElementById("checkout-loading-overlay");
+      if (loadingEl) loadingEl.classList.remove("hidden");
+
       try {
         const alamatFinal = alamatCustom || currentUser.alamat;
         const bayarFinal = metodeBayar || "Transfer";
@@ -1211,8 +1252,6 @@
             "*Detail Barang:*\n" + ringkasanBarang + "\n\n" +
             "*Biaya Ongkir (dari Kota Bogor):* " + formatRupiah(Number(ongkirAmount) || 0) + "\n" +
             "*Total Pembayaran:* " + formatRupiah(data.totalNilai) + "\n\n" +
-
-            "*Total Pembayaran:* " + formatRupiah(data.totalNilai) + "\n\n" +
             "Mohon segera diproses. Terima kasih!";
 
           const waBase = "https://wa" + ".me/" + ADMIN_WA_NUMBER + "?text=";
@@ -1230,6 +1269,8 @@
         }
       } catch (err) {
         alert("Gagal terhubung ke server Apps Script.");
+      } finally {
+        if (loadingEl) loadingEl.classList.add("hidden");
       }
     }
 
@@ -1563,8 +1604,9 @@
       totalEl.textContent = formatRupiah(grandTotal);
     }
 
-    async function changeCartItemQty(index, delta) {
+       async function changeCartItemQty(index, delta) {
       if (!currentUser) return;
+      showLoading("Memperbarui jumlah barang di keranjang...");
       try {
         const res = await fetch(API_URL, {
           method: "POST",
@@ -1586,8 +1628,37 @@
         }
       } catch (e) {
         alert("Gagal terhubung ke server.");
+      } finally {
+        hideLoading();
       }
     }
+
+    async function removeCartItem(index) {
+      if (!currentUser) return;
+      showLoading("Menghapus barang dari keranjang...");
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "removeFromCart",
+            email: currentUser.email,
+            index: index
+          })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+          currentUser.cart = data.cart;
+          localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
+          updateCartBadge();
+          renderCartItems();
+        }
+      } catch (e) {
+        alert("Gagal terhubung ke server.");
+      } finally {
+        hideLoading();
+      }
+    }
+
   </script>
 </body>
 </html>
