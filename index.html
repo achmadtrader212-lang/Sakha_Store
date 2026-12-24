@@ -317,16 +317,16 @@
         <div id="buynow-summary" style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0; font-size:12px;"></div>
         <div class="form-group">
           <label>Alamat Pengiriman (Bisa Diedit) *</label>
-          <textarea id="buynow-alamat" rows="2" placeholder="Masukkan alamat lengkap tujuan pengiriman"></textarea>
+          <textarea id="buynow-alamat" rows="2" oninput="recalculateBuyNow()" placeholder="Masukkan alamat lengkap tujuan pengiriman"></textarea>
         </div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <div class="form-group">
             <label id="buynow-qty-label">Jumlah Beli</label>
-            <input type="number" id="buynow-qty" value="1" min="1" />
+            <input type="number" id="buynow-qty" value="1" min="1" oninput="recalculateBuyNow()" />
           </div>
           <div class="form-group">
             <label>Pilih Kurir</label>
-            <select id="buynow-kurir">
+            <select id="buynow-kurir" onchange="recalculateBuyNow()">
               <option value="JNE Reguler">JNE Reguler</option>
               <option value="J&T Express">J&T Express</option>
               <option value="SiCepat">SiCepat</option>
@@ -372,7 +372,7 @@
         <div id="cart-checkout-summary" style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0; font-size:12px;"></div>
         <div class="form-group">
           <label>Alamat Pengiriman (Bisa Diedit) *</label>
-          <textarea id="cart-checkout-alamat" rows="2" placeholder="Masukkan alamat lengkap tujuan pengiriman"></textarea>
+          <textarea id="cart-checkout-alamat" rows="2" oninput="recalculateCartCheckout()" placeholder="Masukkan alamat lengkap tujuan pengiriman"></textarea>
         </div>
         <div id="cart-shipping-box" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px; font-size:12px; color:#166534;">
           <p><strong>Asal Pengiriman:</strong> Kota Bogor</p>
@@ -892,6 +892,7 @@
       qtyInput.value = 1;
       qtyInput.max = item.qty;
       document.getElementById("buynow-qty-label").textContent = "Jumlah Beli (Max " + item.qty + ")";
+      recalculateBuyNow();
       document.getElementById("buynow-modal").classList.remove("hidden");
     }
 
@@ -955,7 +956,7 @@
         btn.disabled = false;
         btn.textContent = "Proses Checkout";
 
-        executeCheckoutAPI(orderItems, kurir, false, alamat, metodeBayar, base64Data);
+       executeCheckoutAPI(orderItems, kurir, false, alamat, metodeBayar, base64Data, currentBuyNowOngkir);
       };
       reader.readAsDataURL(fileInput.files[0]);
     }
@@ -995,7 +996,7 @@
         "<p><strong>Pembeli:</strong> " + currentUser.nama + " (" + currentUser.wa + ")</p>" +
         "<p><strong>Jumlah Item:</strong> " + currentUser.cart.length + " jenis (" + totalBarang + " pcs)</p>" +
         "<p><strong>Kurir:</strong> " + kurir + "</p>" +
-        "<p><strong>Total Tagihan:</strong> <span style='color:#059669; font-weight:800;'>" + formatRupiah(totalHarga) + "</span></p>";
+        "<p><strong>Subtotal Barang:</strong> <span style='color:#059669; font-weight:800;'>" + formatRupiah(totalHarga) + "</span></p>";
 
       document.getElementById("cart-checkout-alamat").value = currentUser.alamat || "";
       document.getElementById("cart-checkout-payment").value = "";
@@ -1003,9 +1004,9 @@
       document.getElementById("cart-payment-info-box").classList.add("hidden");
 
       closeCartDrawer();
+      recalculateCartCheckout();
       document.getElementById("cart-checkout-modal").classList.remove("hidden");
     }
-
     function closeCartCheckoutModal() {
       document.getElementById("cart-checkout-modal").classList.add("hidden");
     }
@@ -1044,12 +1045,12 @@
         btn.disabled = false;
         btn.textContent = "Proses Checkout Keranjang";
 
-        executeCheckoutAPI(cartItemsCopy, kurir, true, alamat, metodeBayar, base64Data);
+       executeCheckoutAPI(cartItemsCopy, kurir, true, alamat, metodeBayar, base64Data, currentCartOngkir);
       };
       reader.readAsDataURL(fileInput.files[0]);
     }
 
-    async function executeCheckoutAPI(items, kurir, isFromCart, alamatCustom, metodeBayar, buktiBase64) {
+    async function executeCheckoutAPI(items, kurir, isFromCart, alamatCustom, metodeBayar, buktiBase64, ongkirAmount) {
       try {
         const alamatFinal = alamatCustom || currentUser.alamat;
         const bayarFinal = metodeBayar || "Transfer";
@@ -1061,7 +1062,7 @@
             email: currentUser.email,
             items: items,
             kurir: kurir,
-            ongkir: 0,
+            ongkir: Number(ongkirAmount) || 0,
             isFromCart: isFromCart,
             alamat: alamatFinal,
             metodeBayar: bayarFinal,
@@ -1093,6 +1094,9 @@
             "*Metode Bayar:* " + bayarFinal + "\n" +
             "*File Bukti:* " + (data.buktiTransfer || "-") + "\n\n" +
             "*Detail Barang:*\n" + ringkasanBarang + "\n\n" +
+            "*Biaya Ongkir (dari Kota Bogor):* " + formatRupiah(Number(ongkirAmount) || 0) + "\n" +
+            "*Total Pembayaran:* " + formatRupiah(data.totalNilai) + "\n\n" +
+
             "*Total Pembayaran:* " + formatRupiah(data.totalNilai) + "\n\n" +
             "Mohon segera diproses. Terima kasih!";
 
