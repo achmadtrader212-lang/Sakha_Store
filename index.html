@@ -745,7 +745,7 @@
       executeCheckoutAPI(currentUser.cart, kurir, true);
     }
 
-    async function executeCheckoutAPI(items, kurir, isFromCart) {
+        async function executeCheckoutAPI(items, kurir, isFromCart) {
       try {
         const res = await fetch(API_URL, {
           method: "POST",
@@ -768,12 +768,31 @@
           }
 
           await fetchInitialData();
-          alert(
-            "Pesanan Berhasil Dibuat!\n\n" +
-            "Nomor Pesanan: " + data.nomorPesanan + "\n" +
-            "Total Nilai: " + formatRupiah(data.totalNilai) + "\n" +
-            "Status: Menunggu Konfirmasi"
-          );
+
+          const ringkasanBarang = items.map(function(it) {
+            return "- " + it.nama + " (" + (it.qty || 1) + "x)";
+          }).join("\n");
+
+          const pesanWA =
+            "Halo Admin *Store Sakha*,\n" +
+            "Saya ingin konfirmasi pesanan baru:\n\n" +
+            "*No. Pesanan:* " + data.nomorPesanan + "\n" +
+            "*Nama:* " + currentUser.nama + "\n" +
+            "*Alamat:* " + currentUser.alamat + "\n" +
+            "*Kurir:* " + kurir + "\n\n" +
+            "*Detail Barang:*\n" + ringkasanBarang + "\n\n" +
+            "*Total Pembayaran:* " + formatRupiah(data.totalNilai) + "\n\n" +
+            "Mohon info pembayaran selanjutnya. Terima kasih!";
+
+          const waBase = "https://wa" + ".me/" + ADMIN_WA_NUMBER + "?text=";
+          document.getElementById("btn-wa-confirm").href = waBase + encodeURIComponent(pesanWA);
+          document.getElementById("checkout-success-info").innerHTML =
+            "<p><strong>Nomor Pesanan:</strong> " + data.nomorPesanan + "</p>" +
+            "<p><strong>Total Pembayaran:</strong> " + formatRupiah(data.totalNilai) + "</p>" +
+            "<p><strong>Kurir:</strong> " + kurir + "</p>" +
+            "<p><strong>Status:</strong> Menunggu Konfirmasi</p>";
+
+          document.getElementById("checkout-success-modal").classList.remove("hidden");
         } else {
           alert("Checkout Gagal: " + (data.message || "Terjadi kesalahan."));
         }
@@ -781,6 +800,51 @@
         alert("Gagal terhubung ke server Apps Script.");
       }
     }
+
+    function closeCheckoutSuccessModal() {
+      document.getElementById("checkout-success-modal").classList.add("hidden");
+    }
+
+    async function openOrdersModal() {
+      if (!currentUser) return;
+      const container = document.getElementById("orders-list-container");
+      container.innerHTML = '<p style="text-align:center; padding:24px; font-size:13px; color:#64748b;">Memuat riwayat pesanan...</p>';
+      document.getElementById("orders-modal").classList.remove("hidden");
+
+      try {
+        const res = await fetch(API_URL + "?action=getUserOrders&email=" + encodeURIComponent(currentUser.email));
+        const data = await res.json();
+
+        if (data.status === "success" && data.orders && data.orders.length > 0) {
+          container.innerHTML = data.orders.map(function(ord) {
+            const waText = "Halo Admin Store Sakha, saya ingin menanyakan status pesanan *" + ord.nomorPesanan + "* a/n " + currentUser.nama + ".";
+            const waLink = "https://wa" + ".me/" + ADMIN_WA_NUMBER + "?text=" + encodeURIComponent(waText);
+
+            return '<div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:12px; font-size:12px;">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
+                '<strong style="color:#059669;">' + ord.nomorPesanan + '</strong>' +
+                '<span style="background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:99px; font-size:10px; font-weight:700;">' + ord.status + '</span>' +
+              '</div>' +
+              '<p style="color:#64748b; font-size:11px; margin-bottom:6px;">Tanggal: ' + ord.tanggal + ' ' + ord.jam + ' • Kurir: <strong>' + ord.kurir + '</strong></p>' +
+              '<p style="color:#334155; margin-bottom:6px;"><strong>Item:</strong> ' + ord.items.join(", ") + '</p>' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; padding-top:8px; margin-top:6px;">' +
+                '<div><span style="color:#64748b; font-size:11px;">No. Resi: <strong>' + ord.resi + '</strong></span><br><strong style="color:#0f172a;">Total: ' + formatRupiah(ord.total) + '</strong></div>' +
+                '<a href="' + waLink + '" target="_blank" class="btn btn-outline" style="font-size:11px; padding:5px 10px;">💬 Hubungi Admin</a>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+        } else {
+          container.innerHTML = '<p style="text-align:center; padding:32px; font-size:13px; color:#64748b;">Belum ada riwayat pesanan.</p>';
+        }
+      } catch (e) {
+        container.innerHTML = '<p style="text-align:center; padding:24px; font-size:13px; color:#e11d48;">Gagal memuat riwayat pesanan.</p>';
+      }
+    }
+
+    function closeOrdersModal() {
+      document.getElementById("orders-modal").classList.add("hidden");
+    }
+
     function openAuthModal(mode) {
       switchAuthTab(mode || "login");
       document.getElementById("auth-modal").classList.remove("hidden");
