@@ -334,6 +334,12 @@
             </select>
           </div>
         </div>
+        <div id="buynow-shipping-box" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px; font-size:12px; color:#166534;">
+          <p><strong>Asal Pengiriman:</strong> Kota Bogor</p>
+          <p><strong>Wilayah Terdeteksi:</strong> <span id="buynow-detected-city">-</span></p>
+          <p><strong>Biaya Ongkir:</strong> <span id="buynow-ongkir-text">Rp 0</span> (<span id="buynow-est-text">-</span>)</p>
+          <p style="margin-top:4px; font-size:13px;"><strong>Total Bayar: <span id="buynow-grand-total" style="color:#059669;">Rp 0</span></strong></p>
+        </div>
         <div class="form-group">
           <label>Metode Pembayaran *</label>
           <select id="buynow-payment" onchange="updatePaymentInfo()">
@@ -368,6 +374,13 @@
           <label>Alamat Pengiriman (Bisa Diedit) *</label>
           <textarea id="cart-checkout-alamat" rows="2" placeholder="Masukkan alamat lengkap tujuan pengiriman"></textarea>
         </div>
+        <div id="cart-shipping-box" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px; font-size:12px; color:#166534;">
+          <p><strong>Asal Pengiriman:</strong> Kota Bogor</p>
+          <p><strong>Wilayah Terdeteksi:</strong> <span id="cart-detected-city">-</span></p>
+          <p><strong>Biaya Ongkir:</strong> <span id="cart-ongkir-text">Rp 0</span> (<span id="cart-est-text">-</span>)</p>
+          <p style="margin-top:4px; font-size:13px;"><strong>Total Bayar: <span id="cart-grand-total" style="color:#059669;">Rp 0</span></strong></p>
+        </div>
+
         <div class="form-group">
           <label>Metode Pembayaran *</label>
           <select id="cart-checkout-payment" onchange="updateCartPaymentInfo()">
@@ -421,6 +434,11 @@
     let allProducts = [];
     let filteredProducts = [];
     let activePromos = [];
+    const ORIGIN_CITY = "Kota Bogor";
+    let shippingRates = [];
+    let currentBuyNowOngkir = 0;
+    let currentCartOngkir = 0;
+
     let currentPage = 1;
     const ITEMS_PER_PAGE = 10;
 
@@ -472,6 +490,7 @@
             document.getElementById("system-date").textContent = data.serverDate;
           }
           activePromos = data.promos || [];
+          shippingRates = data.shippingRates || [];
           allProducts = data.products || [];
           filteredProducts = allProducts.slice();
 
@@ -779,6 +798,75 @@
         "<p>Atas Nama: <strong>" + acc.atasNama + "</strong></p>";
       box.classList.remove("hidden");
     }
+        function calculateShipping(alamatText, kurirName) {
+      const addr = String(alamatText || "").toLowerCase();
+      let matched = null;
+      let defaultRate = null;
+
+      for (let i = 0; i < shippingRates.length; i++) {
+        const r = shippingRates[i];
+        const k = r.kota.toLowerCase();
+        if (k === "default") {
+          defaultRate = r;
+        } else if (addr.indexOf(k) !== -1) {
+          matched = r;
+          break;
+        }
+      }
+
+      const rate = matched || defaultRate || { kota: "Luar Kota Bogor", jne: 20000, jnt: 20000, sicepat: 19000, instant: 0, estimasi: "2 - 4 Hari" };
+      const kLower = String(kurirName || "").toLowerCase();
+      let cost = rate.jne;
+
+      if (kLower.indexOf("j&t") !== -1) cost = rate.jnt;
+      else if (kLower.indexOf("sicepat") !== -1) cost = rate.sicepat;
+      else if (kLower.indexOf("instant") !== -1) cost = rate.instant;
+
+      return {
+        kota: matched ? matched.kota : (rate.kota + " (Tarif Umum)"),
+        cost: cost,
+        estimasi: rate.estimasi,
+        unavailable: (kLower.indexOf("instant") !== -1 && cost === 0)
+      };
+    }
+
+    function recalculateBuyNow() {
+      if (!activeBuyNowItem) return;
+      const alamat = document.getElementById("buynow-alamat").value;
+      const kurir = document.getElementById("buynow-kurir").value;
+      const qty = Math.max(1, parseInt(document.getElementById("buynow-qty").value, 10) || 1);
+
+      const ship = calculateShipping(alamat, kurir);
+      currentBuyNowOngkir = ship.cost;
+
+      const subTotal = (Number(activeBuyNowItem.hargaAktif) || 0) * qty;
+      const grandTotal = subTotal + currentBuyNowOngkir;
+
+      document.getElementById("buynow-detected-city").textContent = ship.kota;
+      document.getElementById("buynow-ongkir-text").textContent = ship.unavailable ? "Tidak Tersedia untuk Kota Ini" : formatRupiah(ship.cost);
+      document.getElementById("buynow-est-text").textContent = ship.estimasi;
+      document.getElementById("buynow-grand-total").textContent = formatRupiah(grandTotal);
+    }
+
+    function recalculateCartCheckout() {
+      if (!currentUser || !currentUser.cart) return;
+      const alamat = document.getElementById("cart-checkout-alamat").value;
+      const kurir = document.getElementById("cart-kurir-select").value;
+
+      const ship = calculateShipping(alamat, kurir);
+      currentCartOngkir = ship.cost;
+
+      let subTotal = 0;
+      currentUser.cart.forEach(function(it) {
+        subTotal += (Number(it.harga) || 0) * (Number(it.qty) || 1);
+      });
+
+      document.getElementById("cart-detected-city").textContent = ship.kota;
+      document.getElementById("cart-ongkir-text").textContent = ship.unavailable ? "Tidak Tersedia untuk Kota Ini" : formatRupiah(ship.cost);
+      document.getElementById("cart-est-text").textContent = ship.estimasi;
+      document.getElementById("cart-grand-total").textContent = formatRupiah(subTotal + currentCartOngkir);
+    }
+
 
     function handleBuyNow(productId) {
       if (!currentUser) {
