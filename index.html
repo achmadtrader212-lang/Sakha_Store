@@ -301,6 +301,7 @@
   </div>
 
   <!-- MODAL BELI LANGSUNG -->
+  <!-- MODAL BELI LANGSUNG -->
   <div id="buynow-modal" class="modal-backdrop hidden">
     <div class="modal-box modal-box-sm">
       <div class="modal-head modal-head-green">
@@ -308,21 +309,43 @@
         <button onclick="closeBuyNowModal()" class="close-modal">✕</button>
       </div>
       <div class="form-body">
-        <div id="buynow-summary" style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #e2e8f0; font-size:12px;"></div>
+        <div id="buynow-summary" style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0; font-size:12px;"></div>
         <div class="form-group">
-          <label id="buynow-qty-label">Jumlah Beli</label>
-          <input type="number" id="buynow-qty" value="1" min="1" />
+          <label>Alamat Pengiriman (Bisa Diedit) *</label>
+          <textarea id="buynow-alamat" rows="2" placeholder="Masukkan alamat lengkap tujuan pengiriman"></textarea>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="form-group">
+            <label id="buynow-qty-label">Jumlah Beli</label>
+            <input type="number" id="buynow-qty" value="1" min="1" />
+          </div>
+          <div class="form-group">
+            <label>Pilih Kurir</label>
+            <select id="buynow-kurir">
+              <option value="JNE Reguler">JNE Reguler</option>
+              <option value="J&T Express">J&T Express</option>
+              <option value="SiCepat">SiCepat</option>
+              <option value="Instant / Kurir Toko">Instant / Kurir Toko</option>
+            </select>
+          </div>
         </div>
         <div class="form-group">
-          <label>Pilih Kurir</label>
-          <select id="buynow-kurir">
-            <option value="JNE Reguler">JNE Reguler</option>
-            <option value="J&T Express">J&T Express</option>
-            <option value="SiCepat">SiCepat</option>
-            <option value="Instant / Kurir Toko">Instant / Kurir Toko</option>
+          <label>Metode Pembayaran *</label>
+          <select id="buynow-payment" onchange="updatePaymentInfo()">
+            <option value="">-- Pilih Metode Pembayaran --</option>
+            <option value="QRIS">QRIS</option>
+            <option value="BCA">Transfer Bank BCA</option>
+            <option value="Mandiri">Transfer Bank Mandiri</option>
+            <option value="BRI">Transfer Bank BRI</option>
+            <option value="Virtual Account">Virtual Account (VA)</option>
           </select>
         </div>
-        <button onclick="confirmBuyNow()" class="btn btn-primary" style="width:100%; padding:11px;">Proses Checkout</button>
+        <div id="payment-info-box" class="hidden" style="background:#ecfdf5; border:1px solid #6ee7b7; border-radius:10px; padding:10px; font-size:12px; color:#065f46;"></div>
+        <div class="form-group">
+          <label>Lampirkan Bukti Transfer (Foto/Gambar) *</label>
+          <input type="file" id="buynow-bukti" accept="image/*" style="padding:6px; background:#f8fafc;" />
+        </div>
+        <button id="btn-submit-buynow" onclick="confirmBuyNow()" class="btn btn-primary" style="width:100%; padding:11px;">Proses Checkout</button>
       </div>
     </div>
   </div>
@@ -688,6 +711,31 @@
       }
     }
 
+        // DATA REKENING TUJUAN TRANSFER (SILAKAN SESUAIKAN)
+    const PAYMENT_ACCOUNTS = {
+      "QRIS": { label: "QRIS Store Sakha", nomor: "NMID: ID102003004005 (Scan QRIS Resmi)", atasNama: "STORE SAKHA OFFICIAL" },
+      "BCA": { label: "Bank BCA", nomor: "1234567890", atasNama: "ACHMAD SOPIAN" },
+      "Mandiri": { label: "Bank Mandiri", nomor: "1330012345678", atasNama: "ACHMAD SOPIAN" },
+      "BRI": { label: "Bank BRI", nomor: "012301001234567", atasNama: "ACHMAD SOPIAN" },
+      "Virtual Account": { label: "Virtual Account (All Bank)", nomor: "8801081113802318", atasNama: "STORE SAKHA VA" }
+    };
+
+    function updatePaymentInfo() {
+      const method = document.getElementById("buynow-payment").value;
+      const box = document.getElementById("payment-info-box");
+      if (!method || !PAYMENT_ACCOUNTS[method]) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      const acc = PAYMENT_ACCOUNTS[method];
+      box.innerHTML =
+        "<p style='font-weight:800; margin-bottom:2px;'>Tujuan Transfer: " + acc.label + "</p>" +
+        "<p>No. Rekening / VA: <strong style='font-size:14px; color:#047857;'>" + acc.nomor + "</strong></p>" +
+        "<p>Atas Nama: <strong>" + acc.atasNama + "</strong></p>";
+      box.classList.remove("hidden");
+    }
+
     function handleBuyNow(productId) {
       if (!currentUser) {
         requireLoginPrompt();
@@ -699,11 +747,14 @@
 
       activeBuyNowItem = item;
       document.getElementById("buynow-summary").innerHTML =
-        '<p><strong>Produk:</strong> ' + item.namaBarang + '</p>' +
-        '<p><strong>Merek / Type:</strong> ' + item.merek + ' - ' + item.type + '</p>' +
-        '<p><strong>Harga Satuan:</strong> <span style="color:#059669; font-weight:800;">' + formatRupiah(item.hargaAktif) + '</span></p>' +
-        '<p><strong>Pembeli:</strong> ' + currentUser.nama + ' (' + currentUser.wa + ')</p>' +
-        '<p><strong>Alamat:</strong> ' + currentUser.alamat + '</p>';
+        "<p><strong>Produk:</strong> " + item.namaBarang + " (" + item.merek + ")</p>" +
+        "<p><strong>Harga Satuan:</strong> <span style='color:#059669; font-weight:800;'>" + formatRupiah(item.hargaAktif) + "</span></p>" +
+        "<p><strong>Pembeli:</strong> " + currentUser.nama + " (" + currentUser.wa + ")</p>";
+
+      document.getElementById("buynow-alamat").value = currentUser.alamat || "";
+      document.getElementById("buynow-payment").value = "";
+      document.getElementById("buynow-bukti").value = "";
+      document.getElementById("payment-info-box").classList.add("hidden");
 
       const qtyInput = document.getElementById("buynow-qty");
       qtyInput.value = 1;
@@ -720,53 +771,68 @@
     function confirmBuyNow() {
       if (!activeBuyNowItem) return;
       const item = activeBuyNowItem;
+      const alamat = document.getElementById("buynow-alamat").value.trim();
       const qty = parseInt(document.getElementById("buynow-qty").value, 10) || 1;
       const kurir = document.getElementById("buynow-kurir").value;
+      const metodeBayar = document.getElementById("buynow-payment").value;
+      const fileInput = document.getElementById("buynow-bukti");
 
+      if (!alamat) {
+        alert("Alamat pengiriman tidak boleh kosong.");
+        return;
+      }
       if (qty < 1 || qty > item.qty) {
         alert("Jumlah beli harus antara 1 sampai " + item.qty);
         return;
       }
-
-      const orderItems = [{
-        id: item.id,
-        barcode: item.barcode,
-        jenis: item.jenis,
-        nama: item.namaBarang,
-        merek: item.merek,
-        type: item.type,
-        article: item.article,
-        size: item.size,
-        warna: item.warna,
-        deskripsi: item.deskripsi,
-        hargaJual: item.hargaJual,
-        diskon: item.diskon,
-        hargaPromo: item.hargaPromo,
-        harga: item.hargaAktif,
-        qty: qty
-      }];
-
-      closeBuyNowModal();
-      executeCheckoutAPI(orderItems, kurir, false);
-    }
-
-    function checkoutCart() {
-      if (!currentUser || !currentUser.cart || currentUser.cart.length === 0) {
-        alert("Keranjang Anda masih kosong.");
+      if (!metodeBayar) {
+        alert("Silakan pilih metode pembayaran terlebih dahulu.");
+        return;
+      }
+      if (!fileInput.files || fileInput.files.length === 0) {
+        alert("Silakan lampirkan foto bukti transfer terlebih dahulu.");
         return;
       }
 
-      const kurir = document.getElementById("cart-kurir-select").value;
-      if (!confirm("Proses checkout " + currentUser.cart.length + " jenis barang dengan kurir " + kurir + "?")) {
-        return;
-      }
+      const btn = document.getElementById("btn-submit-buynow");
+      btn.disabled = true;
+      btn.textContent = "Mengunggah & Memproses...";
 
-      closeCartDrawer();
-      executeCheckoutAPI(currentUser.cart, kurir, true);
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const base64Data = e.target.result;
+        const orderItems = new Array({
+          id: item.id,
+          barcode: item.barcode,
+          jenis: item.jenis,
+          nama: item.namaBarang,
+          merek: item.merek,
+          type: item.type,
+          article: item.article,
+          size: item.size,
+          warna: item.warna,
+          deskripsi: item.deskripsi,
+          hargaJual: item.hargaJual,
+          diskon: item.diskon,
+          hargaPromo: item.hargaPromo,
+          harga: item.hargaAktif,
+          qty: qty
+        });
+
+        closeBuyNowModal();
+        btn.disabled = false;
+        btn.textContent = "Proses Checkout";
+
+        executeCheckoutAPI(orderItems, kurir, false, alamat, metodeBayar, base64Data);
+      };
+      reader.readAsDataURL(fileInput.files[0]);
     }
 
-        async function executeCheckoutAPI(items, kurir, isFromCart) {
+    async function executeCheckoutAPI(items, kurir, isFromCart, alamatCustom, metodeBayar, buktiBase64) {
       try {
+        const alamatFinal = alamatCustom || currentUser.alamat;
+        const bayarFinal = metodeBayar || "Transfer";
+
         const res = await fetch(API_URL, {
           method: "POST",
           body: JSON.stringify({
@@ -775,14 +841,17 @@
             items: items,
             kurir: kurir,
             ongkir: 0,
-            isFromCart: isFromCart
+            isFromCart: isFromCart,
+            alamat: alamatFinal,
+            metodeBayar: bayarFinal,
+            buktiBase64: buktiBase64 || ""
           })
         });
         const data = await res.json();
 
         if (data.status === "success") {
           if (isFromCart) {
-            currentUser.cart = [];
+            currentUser.cart = new Array();
             localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
             updateCartBadge();
           }
@@ -795,21 +864,24 @@
 
           const pesanWA =
             "Halo Admin *Store Sakha*,\n" +
-            "Saya ingin konfirmasi pesanan baru:\n\n" +
+            "Saya sudah melakukan pembayaran & konfirmasi pesanan:\n\n" +
             "*No. Pesanan:* " + data.nomorPesanan + "\n" +
             "*Nama:* " + currentUser.nama + "\n" +
-            "*Alamat:* " + currentUser.alamat + "\n" +
-            "*Kurir:* " + kurir + "\n\n" +
+            "*Alamat:* " + alamatFinal + "\n" +
+            "*Kurir:* " + kurir + "\n" +
+            "*Metode Bayar:* " + bayarFinal + "\n" +
+            "*File Bukti:* " + (data.buktiTransfer || "-") + "\n\n" +
             "*Detail Barang:*\n" + ringkasanBarang + "\n\n" +
             "*Total Pembayaran:* " + formatRupiah(data.totalNilai) + "\n\n" +
-            "Mohon info pembayaran selanjutnya. Terima kasih!";
+            "Mohon segera diproses. Terima kasih!";
 
           const waBase = "https://wa" + ".me/" + ADMIN_WA_NUMBER + "?text=";
           document.getElementById("btn-wa-confirm").href = waBase + encodeURIComponent(pesanWA);
           document.getElementById("checkout-success-info").innerHTML =
             "<p><strong>Nomor Pesanan:</strong> " + data.nomorPesanan + "</p>" +
             "<p><strong>Total Pembayaran:</strong> " + formatRupiah(data.totalNilai) + "</p>" +
-            "<p><strong>Kurir:</strong> " + kurir + "</p>" +
+            "<p><strong>Metode Bayar:</strong> " + bayarFinal + "</p>" +
+            "<p><strong>Bukti Transfer:</strong> " + (data.buktiTransfer || "-") + "</p>" +
             "<p><strong>Status:</strong> Menunggu Konfirmasi</p>";
 
           document.getElementById("checkout-success-modal").classList.remove("hidden");
