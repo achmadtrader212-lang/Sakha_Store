@@ -1207,7 +1207,7 @@
       document.getElementById("checkout-success-modal").classList.add("hidden");
     }
 
-    async function openOrdersModal() {
+     async function openOrdersModal() {
       if (!currentUser) return;
       const container = document.getElementById("orders-list-container");
       container.innerHTML = '<p style="text-align:center; padding:24px; font-size:13px; color:#64748b;">Memuat riwayat pesanan...</p>';
@@ -1222,16 +1222,28 @@
             const waText = "Halo Admin Store Sakha, saya ingin menanyakan status pesanan *" + ord.nomorPesanan + "* a/n " + currentUser.nama + ".";
             const waLink = "https://wa" + ".me/" + ADMIN_WA_NUMBER + "?text=" + encodeURIComponent(waText);
 
+            const isPending = ord.status === "Menunggu Konfirmasi";
+            const isCanceled = ord.status === "Dibatalkan";
+            const badgeBg = isCanceled ? "#fee2e2" : (isPending ? "#fef3c7" : "#dcfce7");
+            const badgeColor = isCanceled ? "#b91c1c" : (isPending ? "#b45309" : "#15803d");
+
+            const cancelBtnHtml = isPending
+              ? '<button onclick="cancelOrder(\'' + ord.nomorPesanan + '\')" class="btn btn-danger" style="font-size:11px; padding:5px 10px;">✕ Batalkan</button>'
+              : '';
+
             return '<div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:12px; font-size:12px;">' +
               '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
                 '<strong style="color:#059669;">' + ord.nomorPesanan + '</strong>' +
-                '<span style="background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:99px; font-size:10px; font-weight:700;">' + ord.status + '</span>' +
+                '<span style="background:' + badgeBg + '; color:' + badgeColor + '; padding:2px 8px; border-radius:99px; font-size:10px; font-weight:700;">' + ord.status + '</span>' +
               '</div>' +
               '<p style="color:#64748b; font-size:11px; margin-bottom:6px;">Tanggal: ' + ord.tanggal + ' ' + ord.jam + ' • Kurir: <strong>' + ord.kurir + '</strong></p>' +
               '<p style="color:#334155; margin-bottom:6px;"><strong>Item:</strong> ' + ord.items.join(", ") + '</p>' +
-              '<div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #f1f5f9; padding-top:8px; margin-top:6px;">' +
+              '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; border-top:1px solid #f1f5f9; padding-top:8px; margin-top:6px;">' +
                 '<div><span style="color:#64748b; font-size:11px;">No. Resi: <strong>' + ord.resi + '</strong></span><br><strong style="color:#0f172a;">Total: ' + formatRupiah(ord.total) + '</strong></div>' +
-                '<a href="' + waLink + '" target="_blank" class="btn btn-outline" style="font-size:11px; padding:5px 10px;">💬 Hubungi Admin</a>' +
+                '<div style="display:flex; gap:6px; align-items:center;">' +
+                  cancelBtnHtml +
+                  '<a href="' + waLink + '" target="_blank" class="btn btn-outline" style="font-size:11px; padding:5px 10px;">💬 Hubungi Admin</a>' +
+                '</div>' +
               '</div>' +
             '</div>';
           }).join("");
@@ -1240,6 +1252,35 @@
         }
       } catch (e) {
         container.innerHTML = '<p style="text-align:center; padding:24px; font-size:13px; color:#e11d48;">Gagal memuat riwayat pesanan.</p>';
+      }
+    }
+
+    async function cancelOrder(nomorPesanan) {
+      if (!currentUser) return;
+      if (!confirm("Apakah Anda yakin ingin membatalkan pesanan " + nomorPesanan + "?")) {
+        return;
+      }
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "cancelOrder",
+            email: currentUser.email,
+            nomorPesanan: nomorPesanan
+          })
+        });
+        const data = await res.json();
+
+        if (data.status === "success") {
+          alert(data.message);
+          await fetchInitialData(); // Perbarui tampilan stok di katalog
+          await openOrdersModal();  // Muat ulang daftar riwayat pesanan
+        } else {
+          alert(data.message || "Gagal membatalkan pesanan.");
+        }
+      } catch (err) {
+        alert("Gagal terhubung ke server Apps Script.");
       }
     }
 
