@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Store Sakha - Modern E-Commerce</title>
+  <title>Store Kharsen - Modern E-Commerce</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #1e293b; }
@@ -140,9 +140,9 @@
   <!-- SPLASH SCREEN -->
   <div id="splash-screen">
     <div class="splash-icon" style="width:auto; height:auto; max-width:85vw; padding:0; background:transparent; border:none;">
-      <img id="img-splash-logo" src="" alt="Logo Store Sakha" style="width:auto; height:auto; max-width:100%; max-height:45vh; object-fit:contain; border-radius:16px;" />
+      <img id="img-splash-logo" src="" alt="Logo Store Kharsen" style="width:auto; height:auto; max-width:100%; max-height:45vh; object-fit:contain; border-radius:16px;" />
     </div>
-    <h1 class="splash-title">Selamat Datang Di <span>Store Sakha</span></h1>
+    <h1 class="splash-title">Selamat Datang Di <span>Store Kharsen</span></h1>
     <p class="splash-sub">Menyiapkan katalog produk terbaik dan promo eksklusif untuk Anda...</p>
   </div>
 
@@ -157,10 +157,10 @@
     <div class="container navbar">
       <a href="#" onclick="resetFilter()" class="brand">
         <div class="brand-logo" style="overflow:hidden; padding:0; background:#fff; border:1px solid #e2e8f0;">
-          <img id="img-header-logo" src="" alt="Logo Store Sakha" style="width:100%; height:100%; object-fit:cover;" />
+          <img id="img-header-logo" src="" alt="Logo Store Kharsen" style="width:100%; height:100%; object-fit:cover;" />
         </div>
         <div>
-          <span class="brand-name">Store<span>Sakha</span></span>
+          <span class="brand-name">Store<span>Kharsen</span></span>
           <span class="brand-sub">Official Online Catalog</span>
         </div>
       </a>
@@ -199,7 +199,7 @@
     <div class="promo-hero">
       <div id="promo-slides" style="width:100%; height:100%; position:relative;">
         <div class="promo-default">
-          <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:99px; font-size:11px; margin-bottom:8px;">PROMO STORE SAKHA</span>
+          <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:99px; font-size:11px; margin-bottom:8px;">PROMO STORE Kharsen</span>
           <h2 style="font-size:26px; font-weight:800; margin-bottom:6px;">Belanja Hemat & Terpercaya</h2>
           <p style="font-size:13px; color:#d1fae5;">Temukan berbagai pilihan produk berkualitas dengan harga terbaik setiap hari.</p>
         </div>
@@ -235,7 +235,7 @@
   </main>
 
   <footer>
-    &copy; <span id="footer-year"></span> <strong>Store Sakha</strong>. All rights reserved.
+    &copy; <span id="footer-year"></span> <strong>Store Kharsen</strong>. All rights reserved.
   </footer>
 
   <!-- MODAL FOTO PRODUK (5 DETIK) -->
@@ -266,7 +266,7 @@
     <div class="modal-box modal-box-sm">
       <div class="modal-head modal-head-green">
         <div>
-          <strong id="auth-modal-title" style="font-size:16px;">Masuk ke Store Sakha</strong>
+          <strong id="auth-modal-title" style="font-size:16px;">Masuk ke Store Kharsen</strong>
           <span style="display:block; font-size:11px; color:#d1fae5;">Akses keranjang belanja & checkout instan</span>
         </div>
         <button onclick="closeAuthModal()" class="close-modal">✕</button>
@@ -524,17 +524,17 @@
       document.getElementById("footer-year").textContent = new Date().getFullYear();
 
       const driveBase = "https://lh3." + "google" + "usercontent" + ".com/d/";
-      document.getElementById("img-splash-logo").src = driveBase + "19eknElU9eBmLiuPI5isHRmkvww9PNXFg";
-      document.getElementById("img-header-logo").src = driveBase + "1YJJE75Koo9SVr-9uNBagSlmqhHmhcuFy";
+      document.getElementById("img-splash-logo").src = driveBase + "1pwAdxxNzzItGAMCzom-xp09CtI630O9k";
+      document.getElementById("img-header-logo").src = driveBase + "1CenCN9Iq7aKloLf3Gir-P1yKWDqBFxlT";
 
 
-      const savedUser = localStorage.getItem("store_sakha_user");
+      const savedUser = localStorage.getItem("store_Kharsen_user");
       if (savedUser) {
         try {
           currentUser = JSON.parse(savedUser);
           updateAuthUI();
         } catch (e) {
-          localStorage.removeItem("store_sakha_user");
+          localStorage.removeItem("store_Kharsen_user");
         }
       }
 
@@ -885,7 +885,7 @@
 
         if (data.status === "success") {
           currentUser.cart = data.cart;
-          localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
+          localStorage.setItem("store_Kharsen_user", JSON.stringify(currentUser));
           updateCartBadge();
           alert("Berhasil! Barang ditambahkan ke keranjang Anda.");
         } else {
@@ -899,11 +899,11 @@
 
         // DATA REKENING TUJUAN TRANSFER (SILAKAN SESUAIKAN)
     const PAYMENT_ACCOUNTS = {
-      "QRIS": { label: "QRIS Store Sakha", nomor: "NMID: ID102003004005 (Scan QRIS Resmi)", atasNama: "STORE SAKHA OFFICIAL" },
+      "QRIS": { label: "QRIS Store Kharsen", nomor: "NMID: ID102003004005 (Scan QRIS Resmi)", atasNama: "STORE Kharsen OFFICIAL" },
       "BCA": { label: "Bank BCA", nomor: "1234567890", atasNama: "ACHMAD SOPIAN" },
       "Mandiri": { label: "Bank Mandiri", nomor: "1330012345678", atasNama: "ACHMAD SOPIAN" },
       "BRI": { label: "Bank BRI", nomor: "012301001234567", atasNama: "ACHMAD SOPIAN" },
-      "Virtual Account": { label: "Virtual Account (All Bank)", nomor: "8801081113802318", atasNama: "STORE SAKHA VA" }
+      "Virtual Account": { label: "Virtual Account (All Bank)", nomor: "8801081113802318", atasNama: "STORE Kharsen VA" }
     };
 
         function copyRekening(nomor, btn) {
@@ -1230,7 +1230,7 @@
         if (data.status === "success") {
           if (isFromCart) {
             currentUser.cart = new Array();
-            localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
+            localStorage.setItem("store_Kharsen_user", JSON.stringify(currentUser));
             updateCartBadge();
           }
 
@@ -1241,7 +1241,7 @@
           }).join("\n");
 
           const pesanWA =
-            "Halo Admin *Store Sakha*,\n" +
+            "Halo Admin *Store Kharsen*,\n" +
             "Saya sudah melakukan pembayaran & konfirmasi pesanan:\n\n" +
             "*No. Pesanan:* " + data.nomorPesanan + "\n" +
             "*Nama:* " + currentUser.nama + "\n" +
@@ -1290,7 +1290,7 @@
 
         if (data.status === "success" && data.orders && data.orders.length > 0) {
           container.innerHTML = data.orders.map(function(ord) {
-            const waText = "Halo Admin Store Sakha, saya ingin menanyakan status pesanan *" + ord.nomorPesanan + "* a/n " + currentUser.nama + ".";
+            const waText = "Halo Admin Store Kharsen, saya ingin menanyakan status pesanan *" + ord.nomorPesanan + "* a/n " + currentUser.nama + ".";
             const waLink = "https://wa" + ".me/" + ADMIN_WA_NUMBER + "?text=" + encodeURIComponent(waText);
 
             const isPending = ord.status === "Menunggu Konfirmasi";
@@ -1412,7 +1412,7 @@
           const currentCart = currentUser.cart || [];
           currentUser = data.user;
           currentUser.cart = currentCart;
-          localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
+          localStorage.setItem("store_Kharsen_user", JSON.stringify(currentUser));
           updateAuthUI();
           closeProfileModal();
           alert(data.message);
@@ -1430,7 +1430,7 @@
 
     function switchAuthTab(mode) {
       const isLogin = mode === "login";
-      document.getElementById("auth-modal-title").textContent = isLogin ? "Masuk ke Store Sakha" : "Daftar Akun Baru";
+      document.getElementById("auth-modal-title").textContent = isLogin ? "Masuk ke Store Kharsen" : "Daftar Akun Baru";
       document.getElementById("form-login").classList.toggle("hidden", !isLogin);
       document.getElementById("form-register").classList.toggle("hidden", isLogin);
 
@@ -1452,7 +1452,7 @@
 
         if (data.status === "success") {
           currentUser = data.user;
-          localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
+          localStorage.setItem("store_Kharsen_user", JSON.stringify(currentUser));
           updateAuthUI();
           closeAuthModal();
           alert(data.message);
@@ -1485,7 +1485,7 @@
 
         if (data.status === "success") {
           currentUser = data.user;
-          localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
+          localStorage.setItem("store_Kharsen_user", JSON.stringify(currentUser));
           updateAuthUI();
           closeAuthModal();
           alert(data.message);
@@ -1499,7 +1499,7 @@
 
     function logoutUser() {
       currentUser = null;
-      localStorage.removeItem("store_sakha_user");
+      localStorage.removeItem("store_Kharsen_user");
       updateAuthUI();
       alert("Anda telah keluar dari akun.");
     }
@@ -1533,7 +1533,7 @@
         const data = await res.json();
         if (data.status === "success" && currentUser) {
           currentUser.cart = data.cart || [];
-          localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
+          localStorage.setItem("store_Kharsen_user", JSON.stringify(currentUser));
           updateCartBadge();
         }
       } catch (e) {}
@@ -1620,7 +1620,7 @@
         const data = await res.json();
         if (data.status === "success") {
           currentUser.cart = data.cart;
-          localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
+          localStorage.setItem("store_Kharsen_user", JSON.stringify(currentUser));
           updateCartBadge();
           renderCartItems();
         } else {
@@ -1648,7 +1648,7 @@
         const data = await res.json();
         if (data.status === "success") {
           currentUser.cart = data.cart;
-          localStorage.setItem("store_sakha_user", JSON.stringify(currentUser));
+          localStorage.setItem("store_Kharsen_user", JSON.stringify(currentUser));
           updateCartBadge();
           renderCartItems();
         }
