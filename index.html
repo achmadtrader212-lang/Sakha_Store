@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Store Kharsen - Modern E-Commerce</title>
+  <title>Kharsen Sport - Modern E-Commerce</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #1e293b; }
@@ -140,9 +140,9 @@
   <!-- SPLASH SCREEN -->
   <div id="splash-screen">
     <div class="splash-icon" style="width:auto; height:auto; max-width:85vw; padding:0; background:transparent; border:none;">
-      <img id="img-splash-logo" src="" alt="Logo Store Kharsen" style="width:auto; height:auto; max-width:100%; max-height:45vh; object-fit:contain; border-radius:16px;" />
+      <img id="img-splash-logo" src="" alt="Logo Kharsen Sport" style="width:auto; height:auto; max-width:100%; max-height:45vh; object-fit:contain; border-radius:16px;" />
     </div>
-    <h1 class="splash-title">Selamat Datang Di <span>Store Kharsen</span></h1>
+    <h1 class="splash-title">Selamat Datang Di <span>Kharsen Sport</span></h1>
     <p class="splash-sub">Menyiapkan katalog produk terbaik dan promo eksklusif untuk Anda...</p>
   </div>
 
@@ -157,7 +157,7 @@
     <div class="container navbar">
       <a href="#" onclick="resetFilter()" class="brand">
         <div class="brand-logo" style="overflow:hidden; padding:0; background:#fff; border:1px solid #e2e8f0;">
-          <img id="img-header-logo" src="" alt="Logo Store Kharsen" style="width:100%; height:100%; object-fit:cover;" />
+          <img id="img-header-logo" src="" alt="Logo Kharsen Sport" style="width:100%; height:100%; object-fit:cover;" />
         </div>
         <div>
           <span class="brand-name">Store<span>Kharsen</span></span>
@@ -199,7 +199,7 @@
     <div class="promo-hero">
       <div id="promo-slides" style="width:100%; height:100%; position:relative;">
         <div class="promo-default">
-          <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:99px; font-size:11px; margin-bottom:8px;">PROMO STORE Kharsen</span>
+          <span style="background:rgba(255,255,255,0.2); padding:4px 12px; border-radius:99px; font-size:11px; margin-bottom:8px;">PROMO Kharsen Sport</span>
           <h2 style="font-size:26px; font-weight:800; margin-bottom:6px;">Belanja Hemat & Terpercaya</h2>
           <p style="font-size:13px; color:#d1fae5;">Temukan berbagai pilihan produk berkualitas dengan harga terbaik setiap hari.</p>
         </div>
@@ -235,7 +235,7 @@
   </main>
 
   <footer>
-    &copy; <span id="footer-year"></span> <strong>Store Kharsen</strong>. All rights reserved.
+    &copy; <span id="footer-year"></span> <strong>Kharsen Sport</strong>. All rights reserved.
   </footer>
 
   <!-- MODAL FOTO PRODUK (5 DETIK) -->
@@ -266,7 +266,7 @@
     <div class="modal-box modal-box-sm">
       <div class="modal-head modal-head-green">
         <div>
-          <strong id="auth-modal-title" style="font-size:16px;">Masuk ke Store Kharsen</strong>
+          <strong id="auth-modal-title" style="font-size:16px;">Masuk ke Kharsen Sport</strong>
           <span style="display:block; font-size:11px; color:#d1fae5;">Akses keranjang belanja & checkout instan</span>
         </div>
         <button onclick="closeAuthModal()" class="close-modal">✕</button>
@@ -899,11 +899,11 @@
 
         // DATA REKENING TUJUAN TRANSFER (SILAKAN SESUAIKAN)
     const PAYMENT_ACCOUNTS = {
-      "QRIS": { label: "QRIS Store Kharsen", nomor: "NMID: ID102003004005 (Scan QRIS Resmi)", atasNama: "STORE Kharsen OFFICIAL" },
+      "QRIS": { label: "QRIS Kharsen Sport", nomor: "NMID: ID102003004005 (Scan QRIS Resmi)", atasNama: "Kharsen Sport OFFICIAL" },
       "BCA": { label: "Bank BCA", nomor: "1234567890", atasNama: "ACHMAD SOPIAN" },
       "Mandiri": { label: "Bank Mandiri", nomor: "1330012345678", atasNama: "ACHMAD SOPIAN" },
       "BRI": { label: "Bank BRI", nomor: "012301001234567", atasNama: "ACHMAD SOPIAN" },
-      "Virtual Account": { label: "Virtual Account (All Bank)", nomor: "8801081113802318", atasNama: "STORE Kharsen VA" }
+      "Virtual Account": { label: "Virtual Account (All Bank)", nomor: "8801081113802318", atasNama: "Kharsen Sport VA" }
     };
 
         function copyRekening(nomor, btn) {
@@ -1241,7 +1241,7 @@
           }).join("\n");
 
           const pesanWA =
-            "Halo Admin *Store Kharsen*,\n" +
+            "Halo Admin *Kharsen Sport*,\n" +
             "Saya sudah melakukan pembayaran & konfirmasi pesanan:\n\n" +
             "*No. Pesanan:* " + data.nomorPesanan + "\n" +
             "*Nama:* " + currentUser.nama + "\n" +
@@ -1290,7 +1290,7 @@
 
         if (data.status === "success" && data.orders && data.orders.length > 0) {
           container.innerHTML = data.orders.map(function(ord) {
-            const waText = "Halo Admin Store Kharsen, saya ingin menanyakan status pesanan *" + ord.nomorPesanan + "* a/n " + currentUser.nama + ".";
+            const waText = "Halo Admin Kharsen Sport, saya ingin menanyakan status pesanan *" + ord.nomorPesanan + "* a/n " + currentUser.nama + ".";
             const waLink = "https://wa" + ".me/" + ADMIN_WA_NUMBER + "?text=" + encodeURIComponent(waText);
 
             const isPending = ord.status === "Menunggu Konfirmasi";
@@ -1430,7 +1430,7 @@
 
     function switchAuthTab(mode) {
       const isLogin = mode === "login";
-      document.getElementById("auth-modal-title").textContent = isLogin ? "Masuk ke Store Kharsen" : "Daftar Akun Baru";
+      document.getElementById("auth-modal-title").textContent = isLogin ? "Masuk ke Kharsen Sport" : "Daftar Akun Baru";
       document.getElementById("form-login").classList.toggle("hidden", !isLogin);
       document.getElementById("form-register").classList.toggle("hidden", isLogin);
 
