@@ -48,7 +48,6 @@
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .user-info { display: flex; align-items: center; gap: 8px; }
     .user-meta { text-align: right; font-size: 11px; }
-
     .promo-wrap { margin-top: 14px; }
     .promo-hero { position: relative; width: 100%; height: 40vh; min-height: 220px; max-height: 420px; border-radius: 16px; overflow: hidden; background: #0f172a; }
     .promo-default { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #fff; padding: 20px; background: linear-gradient(120deg, #047857, #0f172a); }
@@ -78,13 +77,13 @@
     .badge-brand { display: inline-block; background: #ecfdf5; color: #047857; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 5px; margin-bottom: 4px; }
     .card-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .card-specs { background: #f8fafc; border-radius: 8px; padding: 6px 8px; font-size: 11px; margin-bottom: 8px; }
-    .spec-row { display: flex; justify-content: space-between; margin-bottom: 2px; }
+    .spec-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; gap: 4px; }
+    .variant-select-card { padding: 2px 4px; border-radius: 5px; border: 1px solid #cbd5e1; background: #fff; font-size: 11px; font-weight: 700; color: #0f172a; max-width: 110px; }
     .price-old { display: block; font-size: 10px; color: #94a3b8; text-decoration: line-through; }
     .price-now { display: block; font-size: 15px; font-weight: 800; color: #059669; margin-bottom: 8px; }
     .price-promo { color: #e11d48; }
     .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
     .card-actions .btn { padding: 7px 4px; font-size: 11px; }
-
     .pagination { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 24px; }
     .page-btn { padding: 6px 11px; border-radius: 8px; background: #fff; border: 1px solid #cbd5e1; font-size: 12px; font-weight: 700; }
     .page-btn.active { background: #059669; color: #fff; border-color: #059669; }
@@ -121,7 +120,7 @@
     .cart-footer { padding: 14px; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; }
     .total-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
     footer { background: #fff; border-top: 1px solid #e2e8f0; padding: 18px; text-align: center; font-size: 12px; color: #64748b; margin-top: 32px; }
-      /* Loading Overlay Checkout */
+
     .loading-spinner {
       width: 48px; height: 48px;
       border: 4px solid rgba(255, 255, 255, 0.25);
@@ -167,7 +166,7 @@
 
       <div class="search-box">
         <span class="search-icon">🔍</span>
-        <input type="text" id="search-input" oninput="handleSearch()" placeholder="Cari nama barang, merek, tipe, jenis, warna..." />
+        <input type="text" id="search-input" oninput="handleSearch()" placeholder="Cari nama barang, merek, tipe, jenis, varian, warna..." />
         <button onclick="clearSearch()" id="clear-search-btn" class="clear-btn hidden">✕</button>
       </div>
 
@@ -215,7 +214,7 @@
      <div class="catalog-header">
       <div>
         <h2 style="font-size:20px; font-weight:800;">Katalog Produk</h2>
-        <p style="font-size:12px; color:#64748b;">Klik foto barang untuk memperbesar & melihat</p>
+        <p style="font-size:12px; color:#64748b;">Klik foto barang untuk memperbesar & melihat detail spesifikasi</p>
       </div>
       <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
         <select id="filter-jenis" onchange="handleSearch()" style="padding:7px 10px; border-radius:10px; border:1px solid #cbd5e1; background:#fff; font-size:12px; font-weight:600; color:#334155;">
@@ -237,7 +236,6 @@
   <footer>
     &copy; <span id="footer-year"></span> <strong>Kharsen Sport</strong>. All rights reserved.
   </footer>
-
   <!-- MODAL FOTO PRODUK (5 DETIK) -->
   <div id="photo-modal" class="modal-backdrop hidden">
     <div class="modal-box">
@@ -326,8 +324,6 @@
   </div>
 
   <!-- MODAL BELI LANGSUNG -->
-  <!-- MODAL BELI LANGSUNG -->
-    <!-- MODAL BELI LANGSUNG -->
   <div id="buynow-modal" class="modal-backdrop hidden">
     <div class="modal-box modal-box-sm">
       <div class="modal-head modal-head-green">
@@ -336,6 +332,10 @@
       </div>
       <div class="form-body">
         <div id="buynow-summary" style="background:#f8fafc; padding:10px; border-radius:10px; border:1px solid #e2e8f0; font-size:12px;"></div>
+        <div class="form-group">
+          <label>Pilih Varian *</label>
+          <select id="buynow-varian"></select>
+        </div>
         <div class="form-group">
           <label>Alamat Pengiriman (Bisa Diedit) *</label>
           <textarea id="buynow-alamat" rows="2" oninput="recalculateBuyNow()" placeholder="Masukkan alamat lengkap tujuan pengiriman"></textarea>
@@ -381,7 +381,6 @@
       </div>
     </div>
   </div>
-
   <!-- MODAL KONFIRMASI CHECKOUT KERANJANG -->
   <div id="cart-checkout-modal" class="modal-backdrop hidden">
     <div class="modal-box modal-box-sm">
@@ -422,7 +421,8 @@
       </div>
     </div>
   </div>
-    <!-- MODAL RIWAYAT PESANAN SAYA -->
+
+  <!-- MODAL RIWAYAT PESANAN SAYA -->
   <div id="orders-modal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-head">
@@ -449,7 +449,8 @@
       </div>
     </div>
   </div>
-    <!-- MODAL PROFIL & EDIT DATA AKUN -->
+
+  <!-- MODAL PROFIL & EDIT DATA AKUN -->
   <div id="profile-modal" class="modal-backdrop hidden">
     <div class="modal-box modal-box-sm">
       <div class="modal-head modal-head-green">
@@ -488,15 +489,15 @@
       </form>
     </div>
   </div>
-    <!-- OVERLAY LOADING PROSES CHECKOUT -->
+
+  <!-- OVERLAY LOADING PROSES CHECKOUT -->
   <div id="checkout-loading-overlay" class="modal-backdrop hidden" style="z-index: 9998; background: rgba(15, 23, 42, 0.85); flex-direction: column; text-align: center; color: #fff;">
     <div class="loading-spinner"></div>
     <h3 style="font-size: 18px; font-weight: 800; color: #34d399; margin-bottom: 6px;">Mohon Tunggu...</h3>
     <p style="font-size: 14px; color: #e2e8f0; max-width: 320px;">Mohon tunggu pesanan anda sedang kami proses</p>
   </div>
-
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbzCfnzbBxNQf2U2QfFiQASE6jVuabgkXvLSQxGoCyJ6_srOZnDfdqDm7KCuf2xuUhCW/exec";
+    const API_URL = "https://google.com";
     const ADMIN_WA_NUMBER = "6281113802318";
     let allProducts = [];
     let filteredProducts = [];
@@ -526,7 +527,6 @@
       const driveBase = "https://lh3." + "google" + "usercontent" + ".com/d/";
       document.getElementById("img-splash-logo").src = driveBase + "1pwAdxxNzzItGAMCzom-xp09CtI630O9k";
       document.getElementById("img-header-logo").src = driveBase + "1CenCN9Iq7aKloLf3Gir-P1yKWDqBFxlT";
-
 
       const savedUser = localStorage.getItem("store_Kharsen_user");
       if (savedUser) {
@@ -564,7 +564,6 @@
           renderPromoSlideshow();
           populateFilterOptions();
           renderProducts();
-
 
           if (currentUser && currentUser.email) {
             syncUserCartFromSheet(currentUser.email);
@@ -642,6 +641,15 @@
           return '<option value="' + m.toLowerCase() + '">' + m + '</option>';
         }).join("");
     }
+       function parseVarianList(item) {
+      if (Array.isArray(item.varianList) && item.varianList.length > 0) {
+        return item.varianList;
+      }
+      const raw = String(item.varian || item.size || "").trim();
+      if (!raw || raw === "-") return ["-"];
+      const parts = raw.split("|").map(function(v) { return v.trim(); }).filter(function(v) { return v !== ""; });
+      return parts.length > 0 ? parts : ["-"];
+    }
 
     function handleSearch() {
       const query = document.getElementById("search-input").value.trim().toLowerCase();
@@ -659,7 +667,7 @@
 
         const combined = [
           item.namaBarang, item.merek, item.type, item.jenis,
-          item.article, item.warna, item.size, item.deskripsi
+          item.article, item.warna, item.varian, item.size, item.deskripsi
         ].join(" ").toLowerCase();
         return combined.includes(query);
       });
@@ -683,6 +691,7 @@
     function formatRupiah(num) {
       return "Rp " + Number(num || 0).toLocaleString("id-ID");
     }
+
     function renderProducts() {
       const grid = document.getElementById("product-grid");
       const total = filteredProducts.length;
@@ -707,6 +716,15 @@
       grid.innerHTML = pageItems.map(function(item) {
         const mainPhoto = item.photos[0];
         const outOfStock = item.qty <= 0;
+        const varianList = parseVarianList(item);
+        const varianControlHtml = varianList.length > 1
+          ? '<select id="card-varian-' + item.id + '" class="variant-select-card">' +
+              varianList.map(function(v) {
+                return '<option value="' + v + '">' + v + '</option>';
+              }).join("") +
+            '</select>'
+          : '<span>' + varianList[0] + '</span>';
+
         const priceHtml = item.isPromoActive
           ? '<div><span class="price-old">' + formatRupiah(item.hargaJual) + '</span><span class="price-now price-promo">' + formatRupiah(item.hargaAktif) + '</span></div>'
           : '<div><span class="price-now">' + formatRupiah(item.hargaAktif) + '</span></div>';
@@ -724,7 +742,7 @@
               '<div class="card-specs">' +
                 '<div class="spec-row"><span>Type:</span><span>' + item.type + '</span></div>' +
                 '<div class="spec-row"><span>Jenis:</span><span>' + item.jenis + '</span></div>' +
-                '<div class="spec-row"><span>Size:</span><span>' + item.size + '</span></div>' +
+                '<div class="spec-row"><span>Varian:</span>' + varianControlHtml + '</div>' +
                 '<div class="spec-row"><span>Warna:</span><span>' + item.warna + '</span></div>' +
                 '<div class="spec-row"><span>Qty:</span><span>' + item.qty + ' Unit</span></div>' +
               '</div>' +
@@ -763,7 +781,6 @@
       renderProducts();
       window.scrollTo({ top: 280, behavior: "smooth" });
     }
-
     function openPhotoModal(productId) {
       const item = allProducts.find(function(p) { return p.id === productId; });
       if (!item) return;
@@ -783,7 +800,11 @@
       specsContainer.innerHTML = Object.entries(allDetails)
         .filter(function(entry) { return entry[1] !== "" && entry[1] !== null && entry[1] !== undefined; })
         .map(function(entry) {
-          return '<div class="spec-item"><span style="display:block; font-size:10px; color:#94a3b8;">' + entry[0] + '</span><strong>' + entry[1] + '</strong></div>';
+          let valText = String(entry[1]);
+          if (valText.indexOf("|") !== -1) {
+            valText = valText.split("|").map(function(s) { return s.trim(); }).join(", ");
+          }
+          return '<div class="spec-item"><span style="display:block; font-size:10px; color:#94a3b8;">' + entry[0] + '</span><strong>' + valText + '</strong></div>';
         }).join("");
 
       updateModalSlideView();
@@ -823,10 +844,12 @@
       document.getElementById("photo-modal").classList.add("hidden");
       if (productModalInterval) clearInterval(productModalInterval);
     }
+
     function requireLoginPrompt() {
       alert("Silahkan masuk atau daftar untuk cekout");
       openAuthModal("login");
     }
+
     function showLoading(pesan) {
       const overlay = document.getElementById("checkout-loading-overlay");
       if (!overlay) return;
@@ -843,7 +866,14 @@
       overlay.classList.add("hidden");
     }
 
-        async function handleAddToCart(productId) {
+    function getSelectedCardVarian(item) {
+      const selEl = document.getElementById("card-varian-" + item.id);
+      if (selEl) return selEl.value;
+      const list = parseVarianList(item);
+      return list[0] || "-";
+    }
+
+    async function handleAddToCart(productId) {
       if (!currentUser) {
         requireLoginPrompt();
         return;
@@ -852,6 +882,7 @@
       const item = allProducts.find(function(p) { return p.id === productId; });
       if (!item) return;
 
+      const selectedVarian = getSelectedCardVarian(item);
       showLoading("Mohon tunggu, sedang menambahkan barang ke keranjang...");
 
       try {
@@ -869,7 +900,8 @@
               merek: item.merek,
               type: item.type,
               article: item.article,
-              size: item.size,
+              varian: selectedVarian,
+              size: selectedVarian,
               warna: item.warna,
               deskripsi: item.deskripsi,
               hargaJual: item.hargaJual,
@@ -887,7 +919,7 @@
           currentUser.cart = data.cart;
           localStorage.setItem("store_Kharsen_user", JSON.stringify(currentUser));
           updateCartBadge();
-          alert("Berhasil! Barang ditambahkan ke keranjang Anda.");
+          alert("Berhasil! Barang (Varian: " + selectedVarian + ") ditambahkan ke keranjang Anda.");
         } else {
           alert(data.message || "Gagal menambah keranjang.");
         }
@@ -896,8 +928,6 @@
         alert("Terjadi kesalahan jaringan saat menambah keranjang.");
       }
     }
-
-        // DATA REKENING TUJUAN TRANSFER (SILAKAN SESUAIKAN)
     const PAYMENT_ACCOUNTS = {
       "QRIS": { label: "QRIS Kharsen Sport", nomor: "NMID: ID102003004005 (Scan QRIS Resmi)", atasNama: "Kharsen Sport OFFICIAL" },
       "BCA": { label: "Bank BCA", nomor: "1234567890", atasNama: "ACHMAD SOPIAN" },
@@ -906,7 +936,7 @@
       "Virtual Account": { label: "Virtual Account (All Bank)", nomor: "8801081113802318", atasNama: "Kharsen Sport VA" }
     };
 
-        function copyRekening(nomor, btn) {
+    function copyRekening(nomor, btn) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(nomor).then(function() {
           const oldText = btn.textContent;
@@ -920,7 +950,6 @@
           }, 1500);
         });
       } else {
-        // Fallback untuk browser lama
         const temp = document.createElement("input");
         temp.value = nomor;
         document.body.appendChild(temp);
@@ -944,12 +973,13 @@
         "<p style='font-weight:800; margin-bottom:4px;'>Tujuan Transfer: " + acc.label + "</p>" +
         "<div style='display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;'>" +
           "<span>No. Rekening / VA: <strong style='font-size:14px; color:#047857; user-select:all;'>" + acc.nomor + "</strong></span>" +
-          "<button type='button' onclick=\"copyRekening('" + acc.nomor + "', this)\" style='padding:4px 10px; border-radius:6px; background:#fff; border:1px solid #34d399; color:#047857; font-size:11px; font-weight:700; cursor:pointer; shrink:0;'>📋 Salin</button>" +
+          "<button type='button' onclick=\"copyRekening('" + acc.nomor + "', this)\" style='padding:4px 10px; border-radius:6px; background:#fff; border:1px solid #34d399; color:#047857; font-size:11px; font-weight:700; cursor:pointer; flex-shrink:0;'>📋 Salin</button>" +
         "</div>" +
         "<p>Atas Nama: <strong>" + acc.atasNama + "</strong></p>";
       box.classList.remove("hidden");
     }
-        function calculateShipping(alamatText, kurirName) {
+
+    function calculateShipping(alamatText, kurirName) {
       const addr = String(alamatText || "").toLowerCase();
       let matched = null;
       let defaultRate = null;
@@ -1018,7 +1048,6 @@
       document.getElementById("cart-grand-total").textContent = formatRupiah(subTotal + currentCartOngkir);
     }
 
-
     function handleBuyNow(productId) {
       if (!currentUser) {
         requireLoginPrompt();
@@ -1029,6 +1058,14 @@
       if (!item) return;
 
       activeBuyNowItem = item;
+      const varianList = parseVarianList(item);
+      const selectedCardVarian = getSelectedCardVarian(item);
+
+      const varianSelect = document.getElementById("buynow-varian");
+      varianSelect.innerHTML = varianList.map(function(v) {
+        return '<option value="' + v + '"' + (v === selectedCardVarian ? ' selected' : '') + '>' + v + '</option>';
+      }).join("");
+
       document.getElementById("buynow-summary").innerHTML =
         "<p><strong>Produk:</strong> " + item.namaBarang + " (" + item.merek + ")</p>" +
         "<p><strong>Harga Satuan:</strong> <span style='color:#059669; font-weight:800;'>" + formatRupiah(item.hargaAktif) + "</span></p>" +
@@ -1052,9 +1089,10 @@
       activeBuyNowItem = null;
     }
 
-        function confirmBuyNow() {
+    function confirmBuyNow() {
       if (!activeBuyNowItem) return;
       const item = activeBuyNowItem;
+      const chosenVarian = document.getElementById("buynow-varian").value || "-";
       const alamat = document.getElementById("buynow-alamat").value.trim();
       const qty = parseInt(document.getElementById("buynow-qty").value, 10) || 1;
       const kurir = document.getElementById("buynow-kurir").value;
@@ -1085,7 +1123,7 @@
       const reader = new FileReader();
       reader.onload = function(e) {
         const base64Data = e.target.result;
-        const orderItems = new Array({
+        const orderItems = [{
           id: item.id,
           barcode: item.barcode,
           jenis: item.jenis,
@@ -1093,7 +1131,8 @@
           merek: item.merek,
           type: item.type,
           article: item.article,
-          size: item.size,
+          varian: chosenVarian,
+          size: chosenVarian,
           warna: item.warna,
           deskripsi: item.deskripsi,
           hargaJual: item.hargaJual,
@@ -1101,18 +1140,17 @@
           hargaPromo: item.hargaPromo,
           harga: item.hargaAktif,
           qty: qty
-        });
+        }];
 
         closeBuyNowModal();
         btn.disabled = false;
         btn.textContent = "Proses Checkout";
 
-       executeCheckoutAPI(orderItems, kurir, false, alamat, metodeBayar, base64Data, currentBuyNowOngkir);
+        executeCheckoutAPI(orderItems, kurir, false, alamat, metodeBayar, base64Data, currentBuyNowOngkir);
       };
       reader.readAsDataURL(fileInput.files[0]);
     }
-
-     function updateCartPaymentInfo() {
+    function updateCartPaymentInfo() {
       const method = document.getElementById("cart-checkout-payment").value;
       const box = document.getElementById("cart-payment-info-box");
       if (!method || !PAYMENT_ACCOUNTS[method]) {
@@ -1125,11 +1163,12 @@
         "<p style='font-weight:800; margin-bottom:4px;'>Tujuan Transfer: " + acc.label + "</p>" +
         "<div style='display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;'>" +
           "<span>No. Rekening / VA: <strong style='font-size:14px; color:#047857; user-select:all;'>" + acc.nomor + "</strong></span>" +
-          "<button type='button' onclick=\"copyRekening('" + acc.nomor + "', this)\" style='padding:4px 10px; border-radius:6px; background:#fff; border:1px solid #34d399; color:#047857; font-size:11px; font-weight:700; cursor:pointer; shrink:0;'>📋 Salin</button>" +
+          "<button type='button' onclick=\"copyRekening('" + acc.nomor + "', this)\" style='padding:4px 10px; border-radius:6px; background:#fff; border:1px solid #34d399; color:#047857; font-size:11px; font-weight:700; cursor:pointer; flex-shrink:0;'>📋 Salin</button>" +
         "</div>" +
         "<p>Atas Nama: <strong>" + acc.atasNama + "</strong></p>";
       box.classList.remove("hidden");
     }
+
     function checkoutCart() {
       if (!currentUser || !currentUser.cart || currentUser.cart.length === 0) {
         alert("Keranjang Anda masih kosong.");
@@ -1160,6 +1199,7 @@
       recalculateCartCheckout();
       document.getElementById("cart-checkout-modal").classList.remove("hidden");
     }
+
     function closeCartCheckoutModal() {
       document.getElementById("cart-checkout-modal").classList.add("hidden");
     }
@@ -1198,11 +1238,10 @@
         btn.disabled = false;
         btn.textContent = "Proses Checkout Keranjang";
 
-       executeCheckoutAPI(cartItemsCopy, kurir, true, alamat, metodeBayar, base64Data, currentCartOngkir);
+        executeCheckoutAPI(cartItemsCopy, kurir, true, alamat, metodeBayar, base64Data, currentCartOngkir);
       };
       reader.readAsDataURL(fileInput.files[0]);
     }
-
     async function executeCheckoutAPI(items, kurir, isFromCart, alamatCustom, metodeBayar, buktiBase64, ongkirAmount) {
       const loadingEl = document.getElementById("checkout-loading-overlay");
       if (loadingEl) loadingEl.classList.remove("hidden");
@@ -1229,7 +1268,7 @@
 
         if (data.status === "success") {
           if (isFromCart) {
-            currentUser.cart = new Array();
+            currentUser.cart = [];
             localStorage.setItem("store_Kharsen_user", JSON.stringify(currentUser));
             updateCartBadge();
           }
@@ -1237,7 +1276,8 @@
           await fetchInitialData();
 
           const ringkasanBarang = items.map(function(it) {
-            return "- " + it.nama + " (" + (it.qty || 1) + "x)";
+            const vText = (it.varian || it.size) && (it.varian || it.size) !== "-" ? " [Varian: " + (it.varian || it.size) + "]" : "";
+            return "- " + it.nama + vText + " (" + (it.qty || 1) + "x)";
           }).join("\n");
 
           const pesanWA =
@@ -1278,7 +1318,7 @@
       document.getElementById("checkout-success-modal").classList.add("hidden");
     }
 
-     async function openOrdersModal() {
+    async function openOrdersModal() {
       if (!currentUser) return;
       const container = document.getElementById("orders-list-container");
       container.innerHTML = '<p style="text-align:center; padding:24px; font-size:13px; color:#64748b;">Memuat riwayat pesanan...</p>';
@@ -1345,8 +1385,8 @@
 
         if (data.status === "success") {
           alert(data.message);
-          await fetchInitialData(); // Perbarui tampilan stok di katalog
-          await openOrdersModal();  // Muat ulang daftar riwayat pesanan
+          await fetchInitialData();
+          await openOrdersModal();
         } else {
           alert(data.message || "Gagal membatalkan pesanan.");
         }
@@ -1358,7 +1398,6 @@
     function closeOrdersModal() {
       document.getElementById("orders-modal").classList.add("hidden");
     }
-
     function openAuthModal(mode) {
       switchAuthTab(mode || "login");
       document.getElementById("auth-modal").classList.remove("hidden");
@@ -1367,7 +1406,8 @@
     function closeAuthModal() {
       document.getElementById("auth-modal").classList.add("hidden");
     }
-        function openProfileModal() {
+
+    function openProfileModal() {
       if (!currentUser) return;
       document.getElementById("prof-email").value = currentUser.email || "";
       document.getElementById("prof-username").value = currentUser.username || "";
@@ -1408,7 +1448,6 @@
         const data = await res.json();
 
         if (data.status === "success") {
-          // Pertahankan isi keranjang lokal terbaru
           const currentCart = currentUser.cart || [];
           currentUser = data.user;
           currentUser.cart = currentCart;
@@ -1426,7 +1465,6 @@
         btn.textContent = "Simpan Perubahan Profil";
       }
     }
-
 
     function switchAuthTab(mode) {
       const isLogin = mode === "login";
@@ -1526,7 +1564,6 @@
       }
       updateCartBadge();
     }
-
     async function syncUserCartFromSheet(email) {
       try {
         const res = await fetch(API_URL + "?action=getCart&email=" + encodeURIComponent(email));
@@ -1565,6 +1602,7 @@
     function closeCartDrawer() {
       document.getElementById("cart-drawer").classList.add("hidden");
     }
+
     function renderCartItems() {
       const container = document.getElementById("cart-items-container");
       const totalEl = document.getElementById("cart-total-price");
@@ -1583,13 +1621,14 @@
       container.innerHTML = cart.map(function(item, idx) {
         const qty = Number(item.qty) || 1;
         const sub = (Number(item.harga) || 0) * qty;
+        const varianVal = item.varian || item.size || "-";
         grandTotal += sub;
 
         return '<div class="cart-item">' +
           '<img src="' + (item.foto || '') + '" alt="' + item.nama + '" />' +
           '<div class="cart-item-info">' +
             '<h4>' + item.nama + '</h4>' +
-            '<p>' + (item.merek || '') + (item.size && item.size !== '-' ? ' • Size: ' + item.size : '') + '</p>' +
+            '<p>' + (item.merek || '') + (varianVal !== '-' ? ' • Varian: ' + varianVal : '') + '</p>' +
             '<p style="color:#059669; font-weight:800; margin-top:2px;">' + formatRupiah(item.harga) + '</p>' +
             '<div style="display:flex; align-items:center; gap:8px; margin-top:6px;">' +
               '<button onclick="changeCartItemQty(' + idx + ', -1)" style="width:24px; height:24px; border-radius:6px; background:#f1f5f9; border:1px solid #cbd5e1; font-weight:800; color:#334155;">-</button>' +
@@ -1604,7 +1643,7 @@
       totalEl.textContent = formatRupiah(grandTotal);
     }
 
-       async function changeCartItemQty(index, delta) {
+    async function changeCartItemQty(index, delta) {
       if (!currentUser) return;
       showLoading("Memperbarui jumlah barang di keranjang...");
       try {
@@ -1658,7 +1697,6 @@
         hideLoading();
       }
     }
-
   </script>
 </body>
 </html>
