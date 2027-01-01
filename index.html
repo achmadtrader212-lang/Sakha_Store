@@ -496,9 +496,10 @@
     <h3 style="font-size: 18px; font-weight: 800; color: #34d399; margin-bottom: 6px;">Mohon Tunggu...</h3>
     <p style="font-size: 14px; color: #e2e8f0; max-width: 320px;">Mohon tunggu pesanan anda sedang kami proses</p>
   </div>
+  
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbzCfnzbBxNQf2U2QfFiQASE6jVuabgkXvLSQxGoCyJ6_srOZnDfdqDm7KCuf2xuUhCW/exec";
-    const ADMIN_WA_NUMBER = "6281113802318";
+    const ADMIN_WA_NUMBER = "6281381234880";
     let allProducts = [];
     let filteredProducts = [];
     let activePromos = [];
@@ -641,6 +642,36 @@
           return '<option value="' + m.toLowerCase() + '">' + m + '</option>';
         }).join("");
     }
+    // 1. Letakkan fungsi ini di bagian atas <script> website toko
+function parseVarianDenganStok(varianString) {
+  if (!varianString) return [];
+  return String(varianString).split("|").map(item => {
+    const [nama, stokStr] = item.split(":");
+    return {
+      nama: (nama || "").trim(),
+      stok: stokStr !== undefined ? parseInt(stokStr, 10) || 0 : null
+    };
+  }).filter(v => v.nama !== "");
+}
+
+// 2. Contoh pemanggilan saat merender tombol pilihan varian di modal detail produk:
+const daftarVarian = parseVarianDenganStok(product.varian);
+const containerVarian = document.getElementById("modalVariantOptions"); // sesuaikan dengan ID container varian di HTML toko Anda
+containerVarian.innerHTML = "";
+
+daftarVarian.forEach(v => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  const habis = (v.stok !== null && v.stok <= 0);
+  
+  btn.textContent = v.stok !== null ? `${v.nama} (Stok: ${v.stok})` : v.nama;
+  btn.disabled = habis;
+  if (!habis) {
+    btn.onclick = () => selectVariant(v.nama, v.stok);
+  }
+  containerVarian.appendChild(btn);
+});
+
        function parseVarianList(item) {
       if (Array.isArray(item.varianList) && item.varianList.length > 0) {
         return item.varianList;
@@ -930,9 +961,9 @@
     }
     const PAYMENT_ACCOUNTS = {
       "QRIS": { label: "QRIS Kharsen Sport", nomor: "NMID: ID102003004005 (Scan QRIS Resmi)", atasNama: "Kharsen Sport OFFICIAL" },
-      "BCA": { label: "Bank BCA", nomor: "1234567890", atasNama: "ACHMAD SOPIAN" },
-      "Mandiri": { label: "Bank Mandiri", nomor: "1330012345678", atasNama: "ACHMAD SOPIAN" },
-      "BRI": { label: "Bank BRI", nomor: "012301001234567", atasNama: "ACHMAD SOPIAN" },
+      "BCA": { label: "Bank BCA", nomor: "1234567890", atasNama: "Kharsen Sport" },
+      "Mandiri": { label: "Bank Mandiri", nomor: "1330012345678", atasNama: "Kharsen Sport" },
+      "BRI": { label: "Bank BRI", nomor: "012301001234567", atasNama: "Kharsen Sport" },
       "Virtual Account": { label: "Virtual Account (All Bank)", nomor: "8801081113802318", atasNama: "Kharsen Sport VA" }
     };
 
