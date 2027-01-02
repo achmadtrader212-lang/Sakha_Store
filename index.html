@@ -102,7 +102,15 @@
     .modal-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 2px solid transparent; opacity: 0.6; }
     .modal-thumb.active { border-color: #10b981; opacity: 1; }
     .specs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; font-size: 11px; }
-    .spec-item { background: #fff; padding: 6px 8px; border-radius: 6px; border: 1px solid #e2e8f0; }
+    .specs-list { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #334155; margin-top: 8px; }
+    .spec-line { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 3px 0; border-bottom: 1px dashed #e2e8f0; }
+    .spec-line:last-child { border-bottom: none; }
+    .spec-label { color: #64748b; min-width: 110px; flex-shrink: 0; }
+    .spec-value { font-weight: 600; color: #0f172a; text-align: right; word-break: break-word; }
+
+    .desc-accordion { margin-top: 10px; padding-top: 8px; border-top: 1px solid #e2e8f0; }
+    .desc-toggle-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 12px; font-weight: 700; color: #059669; text-align: left; }
+    .desc-content { padding: 6px 0 2px; font-size: 12px; line-height: 1.6; color: #334155; white-space: pre-line; }
 
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
     .auth-tab { padding: 10px; font-size: 13px; font-weight: 700; color: #64748b; }
@@ -237,6 +245,7 @@
     &copy; <span id="footer-year"></span> <strong>Kharsen Sport</strong>. All rights reserved.
   </footer>
   <!-- MODAL FOTO PRODUK (5 DETIK) -->
+    <!-- MODAL FOTO PRODUK (5 DETIK) -->
   <div id="photo-modal" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-head">
@@ -252,9 +261,16 @@
         <button onclick="nextProductSlide()" class="promo-nav promo-next">›</button>
         <span id="modal-slide-counter" class="slide-counter">1 / 1</span>
       </div>
-      <div class="modal-foot">
+      <div class="modal-foot" style="max-height: 260px;">
         <div id="modal-thumbnails" class="thumb-strip"></div>
-        <div id="modal-full-specs" class="specs-grid"></div>
+        <div id="modal-full-specs" class="specs-list"></div>
+        <div id="modal-desc-section" class="desc-accordion hidden">
+          <button type="button" onclick="toggleModalDesc()" class="desc-toggle-btn">
+            <span>📄 Lihat Detail Deskripsi</span>
+            <span id="desc-toggle-arrow">▼</span>
+          </button>
+          <div id="modal-desc-content" class="desc-content hidden"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -747,14 +763,6 @@ daftarVarian.forEach(v => {
       grid.innerHTML = pageItems.map(function(item) {
         const mainPhoto = item.photos[0];
         const outOfStock = item.qty <= 0;
-        const varianList = parseVarianList(item);
-        const varianControlHtml = varianList.length > 1
-          ? '<select id="card-varian-' + item.id + '" class="variant-select-card">' +
-              varianList.map(function(v) {
-                return '<option value="' + v + '">' + v + '</option>';
-              }).join("") +
-            '</select>'
-          : '<span>' + varianList[0] + '</span>';
 
         const priceHtml = item.isPromoActive
           ? '<div><span class="price-old">' + formatRupiah(item.hargaJual) + '</span><span class="price-now price-promo">' + formatRupiah(item.hargaAktif) + '</span></div>'
@@ -764,18 +772,13 @@ daftarVarian.forEach(v => {
           '<div onclick="openPhotoModal(\'' + item.id + '\')" class="card-img-wrap">' +
             '<img src="' + mainPhoto + '" alt="' + item.namaBarang + '" />' +
             (item.isPromoActive ? '<span class="badge-promo">PROMO</span>' : '') +
-            '<span class="badge-stock">Stok: ' + item.qty + '</span>' +
           '</div>' +
           '<div class="card-body">' +
             '<div>' +
               '<span class="badge-brand">' + item.merek + '</span>' +
               '<h3 class="card-title" title="' + item.namaBarang + '">' + item.namaBarang + '</h3>' +
               '<div class="card-specs">' +
-                '<div class="spec-row"><span>Type:</span><span>' + item.type + '</span></div>' +
-                '<div class="spec-row"><span>Jenis:</span><span>' + item.jenis + '</span></div>' +
-                '<div class="spec-row"><span>Varian:</span>' + varianControlHtml + '</div>' +
-                '<div class="spec-row"><span>Warna:</span><span>' + item.warna + '</span></div>' +
-                '<div class="spec-row"><span>Qty:</span><span>' + item.qty + ' Unit</span></div>' +
+                '<div class="spec-row" style="margin-bottom:0;"><span>Jenis:</span><span>' + item.jenis + '</span></div>' +
               '</div>' +
             '</div>' +
             '<div>' +
@@ -812,7 +815,7 @@ daftarVarian.forEach(v => {
       renderProducts();
       window.scrollTo({ top: 280, behavior: "smooth" });
     }
-    function openPhotoModal(productId) {
+        function openPhotoModal(productId) {
       const item = allProducts.find(function(p) { return p.id === productId; });
       if (!item) return;
 
@@ -828,15 +831,37 @@ daftarVarian.forEach(v => {
 
       const specsContainer = document.getElementById("modal-full-specs");
       const allDetails = Object.assign({}, item.detailsDK, item.detailsMR);
+      let deskripsiText = item.deskripsi && item.deskripsi !== "-" ? String(item.deskripsi).trim() : "";
+
       specsContainer.innerHTML = Object.entries(allDetails)
-        .filter(function(entry) { return entry[1] !== "" && entry[1] !== null && entry[1] !== undefined; })
+        .filter(function(entry) {
+          const keyLower = String(entry[0]).toLowerCase();
+          if (keyLower.indexOf("deskripsi") !== -1) {
+            if (!deskripsiText && entry[1]) deskripsiText = String(entry[1]).trim();
+            return false;
+          }
+          return entry[1] !== "" && entry[1] !== null && entry[1] !== undefined;
+        })
         .map(function(entry) {
           let valText = String(entry[1]);
           if (valText.indexOf("|") !== -1) {
             valText = valText.split("|").map(function(s) { return s.trim(); }).join(", ");
           }
-          return '<div class="spec-item"><span style="display:block; font-size:10px; color:#94a3b8;">' + entry[0] + '</span><strong>' + valText + '</strong></div>';
+          return '<div class="spec-line"><span class="spec-label">' + entry[0] + '</span><span class="spec-value">' + valText + '</span></div>';
         }).join("");
+
+      const descSection = document.getElementById("modal-desc-section");
+      const descContent = document.getElementById("modal-desc-content");
+      const descArrow = document.getElementById("desc-toggle-arrow");
+
+      if (deskripsiText) {
+        descContent.textContent = deskripsiText;
+        descContent.classList.add("hidden");
+        descArrow.textContent = "▼";
+        descSection.classList.remove("hidden");
+      } else {
+        descSection.classList.add("hidden");
+      }
 
       updateModalSlideView();
       document.getElementById("photo-modal").classList.remove("hidden");
@@ -845,6 +870,13 @@ daftarVarian.forEach(v => {
       if (currentModalPhotos.length > 1) {
         productModalInterval = setInterval(function() { nextProductSlide(); }, 5000);
       }
+    }
+
+    function toggleModalDesc() {
+      const descContent = document.getElementById("modal-desc-content");
+      const descArrow = document.getElementById("desc-toggle-arrow");
+      const isHidden = descContent.classList.toggle("hidden");
+      descArrow.textContent = isHidden ? "▼" : "▲";
     }
 
     function updateModalSlideView() {
